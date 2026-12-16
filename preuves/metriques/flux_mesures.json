@@ -1,0 +1,249 @@
+{
+  "essais": [
+    {
+      "debut": "2026-12-16T13:20:34+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "normal": {
+          "clicks": {
+            "bronze": 18000,
+            "distincts": 18000,
+            "valides_distincts": 18000,
+            "invalides": 0,
+            "debit_traite_par_s": 124.7,
+            "duree_s": 144,
+            "latence_publication_bronze_s": {
+              "p50": 5.418,
+              "p95": 26.301,
+              "p99": 34.283,
+              "max": 35.301
+            },
+            "micro_lots": 18,
+            "kafka": 18000,
+            "perdus": 0
+          },
+          "payments": {
+            "bronze": 519,
+            "distincts": 519,
+            "kafka": 519,
+            "perdus": 0
+          },
+          "clics_produit_minute": {
+            "lignes": 2032,
+            "fenetres": 1,
+            "lignes_en_double": 0,
+            "clics_comptes": 2300,
+            "delai_emission_s": {
+              "p50": 135.42,
+              "p95": 135.42,
+              "p99": 135.42,
+              "max": 135.42
+            }
+          },
+          "paiements_5min": {
+            "fenetres": 1,
+            "fenetres_en_double": 0,
+            "montant_total": 3688.65,
+            "delai_emission_s": {
+              "p50": 135.341,
+              "p95": 135.341,
+              "p99": 135.341,
+              "max": 135.341
+            }
+          },
+          "progression": {
+            "ecartes_watermark_total": 0,
+            "retard_offsets_max": "0",
+            "duree_lot_ms_max": 21335
+          }
+        }
+      }
+    },
+    {
+      "debut": "2026-12-16T13:27:50+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "charge": {
+          "clicks": {
+            "bronze": 180000,
+            "distincts": 180000,
+            "valides_distincts": 180000,
+            "invalides": 0,
+            "debit_traite_par_s": 1061.2,
+            "duree_s": 170,
+            "latence_publication_bronze_s": {
+              "p50": 3.052,
+              "p95": 10.79,
+              "p99": 13.969,
+              "max": 15.15
+            },
+            "micro_lots": 30,
+            "kafka": 180000,
+            "perdus": 0
+          },
+          "payments": {
+            "bronze": 5340,
+            "distincts": 5340,
+            "kafka": 5340,
+            "perdus": 0
+          },
+          "clics_produit_minute": {
+            "lignes": 9759,
+            "fenetres": 1,
+            "lignes_en_double": 0,
+            "clics_comptes": 37000,
+            "delai_emission_s": {
+              "p50": 134.18,
+              "p95": 134.18,
+              "p99": 134.18,
+              "max": 134.18
+            }
+          },
+          "paiements_5min": {
+            "fenetres": 0,
+            "fenetres_en_double": 0,
+            "montant_total": null,
+            "delai_emission_s": null
+          },
+          "progression": {
+            "ecartes_watermark_total": 0,
+            "retard_offsets_max": "0",
+            "duree_lot_ms_max": 13725
+          }
+        }
+      }
+    },
+    {
+      "debut": "2026-12-16T13:34:02+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "qualite": {
+          "clicks": {
+            "bronze": 18506,
+            "distincts": 18000,
+            "valides_distincts": 17654,
+            "invalides": 359,
+            "debit_traite_par_s": 110.2,
+            "duree_s": 168,
+            "latence_publication_bronze_s": {
+              "p50": 3.026,
+              "p95": 8.775,
+              "p99": 13.575,
+              "max": 14.594
+            },
+            "micro_lots": 31,
+            "kafka": 18506,
+            "perdus": 0
+          },
+          "payments": {
+            "bronze": 576,
+            "distincts": 554,
+            "kafka": 576,
+            "perdus": 0
+          },
+          "clics_produit_minute": {
+            "lignes": 1564,
+            "fenetres": 16,
+            "lignes_en_double": 0,
+            "clics_comptes": 2756,
+            "delai_emission_s": {
+              "p50": 133.253,
+              "p95": 138.003,
+              "p99": 717.16,
+              "max": 897.16
+            }
+          },
+          "paiements_5min": {
+            "fenetres": 0,
+            "fenetres_en_double": 0,
+            "montant_total": null,
+            "delai_emission_s": null
+          },
+          "progression": {
+            "ecartes_watermark_total": 429,
+            "retard_offsets_max": "0",
+            "duree_lot_ms_max": 12118
+          }
+        }
+      }
+    },
+    {
+      "debut": "2026-12-16T13:58:45+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "reprise": {
+          "clicks": {
+            "bronze": 24675,
+            "distincts": 24000,
+            "valides_distincts": 24000,
+            "invalides": 0,
+            "debit_traite_par_s": 107.8,
+            "duree_s": 229,
+            "latence_publication_bronze_s": {
+              "p50": 8.963,
+              "p95": 72.93,
+              "p99": 82.878,
+              "max": 84.928
+            },
+            "micro_lots": 16,
+            "kafka": 24675,
+            "perdus": 0
+          },
+          "payments": {
+            "bronze": 699,
+            "distincts": 670,
+            "kafka": 699,
+            "perdus": 0
+          },
+          "clics_produit_minute": {
+            "lignes": 7993,
+            "fenetres": 2,
+            "lignes_en_double": 0,
+            "clics_comptes": 10300,
+            "delai_emission_s": {
+              "p50": 136.626,
+              "p95": 148.718,
+              "p99": 148.718,
+              "max": 148.718
+            }
+          },
+          "paiements_5min": {
+            "fenetres": 0,
+            "fenetres_en_double": 0,
+            "montant_total": null,
+            "delai_emission_s": null
+          },
+          "progression": {
+            "ecartes_watermark_total": 0,
+            "retard_offsets_max": 0,
+            "duree_lot_ms_max": 28532
+          }
+        }
+      }
+    }
+  ]
+}

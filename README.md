@@ -9,7 +9,7 @@
 
 La plateforme collecte, stocke, transforme et exploite les données d'un site e-commerce fictif (clics, commandes, paiements), en batch et en continu.
 Elle s'appuie sur Kafka, Cassandra, CockroachDB (3 nœuds), Spark 3.5 (batch et Structured Streaming), Delta Lake et Feast, le tout dans Docker Compose ; le job Spark est aussi lancé sur Kubernetes.
-Le lakehouse Bronze/Silver/Gold, son versioning et les benchmarks Spark ont tourné aux volumes cibles (échelle 1). Cassandra et CockroachDB sont alimentées depuis Silver, interrogées, et la transaction métier avec rollback est démontrée. Le streaming, Feast, Kubernetes et la panne de nœuds ont leur code et leur script prêts, mais n'ont pas encore été exécutés sur la machine de référence.
+Le lakehouse Bronze/Silver/Gold, son versioning et les benchmarks Spark ont tourné aux volumes cibles (échelle 1). Cassandra et CockroachDB sont alimentées depuis Silver, interrogées, et la transaction métier avec rollback est démontrée. Le streaming Kafka → Spark → Delta a tourné à 100 et 1 000 messages/s, avec anomalies, et a repris sans perte ni doublon après un `kill -9` du driver. Feast, Kubernetes et la panne de nœuds CockroachDB ont leur code et leur script prêts, mais n'ont pas encore été exécutés sur la machine de référence.
 
 | Mission | État | Où le trouver |
 |---|---|---|
@@ -17,9 +17,9 @@ Le lakehouse Bronze/Silver/Gold, son versioning et les benchmarks Spark ont tour
 | 2. Stockage (Cassandra, CockroachDB) | ✅ chargement, requêtes, point chaud, transaction et rollback prouvés (`preuves/logs/mission2_*.log`) | `cql/`, `sql/`, `src/bases/` |
 | 3. Lakehouse Bronze / Silver / Gold | ✅ échelle 1, versioning et `RESTORE` prouvés | `src/batch/` |
 | 4. Spark batch | ✅ jointures et skew mesurés (3 essais) ; scalabilité : 1 essai par volume pour l'instant | `src/batch/gold.py`, `benchmarks/` |
-| 5. Kafka et streaming | 🟡 code testé sur source fichiers ; essais Kafka pas encore exécutés | `src/streaming/` |
+| 5. Kafka et streaming | ✅ essais à 100/s, 1 000/s, scénario mix, reprise après panne (`preuves/logs/mission5_*.log`, `mission7_reprise.log`) | `src/streaming/` |
 | 6. Feast (bonus) | 🟡 testé localement à petite échelle ; pas encore exécuté sur la machine de référence | `src/feast/` |
-| 7. Déploiement et résilience | 🟡 Compose ✅ ; manifests Kubernetes et protocole de panne prêts, non exécutés | `docker-compose.yml`, `k8s/`, `scripts/mission7_*.ps1` |
+| 7. Déploiement et résilience | 🟡 Compose ✅ ; reprise du streaming ✅ ; Kubernetes et panne de nœuds CockroachDB prêts, non exécutés | `docker-compose.yml`, `k8s/`, `scripts/mission7_*.ps1` |
 
 ✅ fait et prouvé · 🟡 partiel (ce qui manque est indiqué) · ❌ non fait.
 
@@ -28,7 +28,7 @@ Le lakehouse Bronze/Silver/Gold, son versioning et les benchmarks Spark ont tour
 | Élément | Version utilisée |
 |---|---|
 | Machine | PC Windows 11 « msi », 12 cœurs logiques, 16 Gio de mémoire (7,4 Gio alloués à Docker), moteur WSL2 |
-| Docker / Docker Compose | Docker Desktop (versions exactes : `preuves/logs/environnement.log`) |
+| Docker / Docker Compose | Docker Desktop 4.48.0 (moteur 28.5.1) / Compose v2.40.0 (détail : `preuves/logs/environnement.log`) |
 | Python | 3.11.10 (dans le conteneur `pf-spark`) |
 | Spark | 3.5.3 (image `quay.io/jupyter/pyspark-notebook:spark-3.5.3`), Delta Lake 3.2.1 |
 | Kafka / Cassandra / CockroachDB | 3.8.0 (KRaft) / 5.0 / v26.2 |
@@ -153,7 +153,11 @@ Les plans (`explain("formatted")`) sont dans `preuves/plans/`.
 - Un checkpoint par requête ; sink Delta idempotent.
 - Les événements plus tardifs que le watermark sortent des fenêtres, mais restent en Bronze, où un recalcul batch peut les reprendre.
 
-Mesures prévues : latence de bout en bout (de `ts_envoi` à l'écriture en Bronze, p50/p95/p99), débit, retard des offsets, comparaison des comptages Kafka et Bronze, et reprise après un `kill -9` du driver.
+Mesures (`preuves/metriques/flux_mesures.json`, progression lot par lot dans `flux_<essai>.jsonl`) :
+- **Livraison :** dans les quatre essais, Bronze contient exactement autant de messages que Kafka (0 perdu, aucun lot écrit deux fois) ; aucune fenêtre n'est écrite deux fois.
+- **Déduplication :** dans l'essai « qualité », 506 messages réémis sont gardés en Bronze (brut) mais comptés une seule fois dans les fenêtres ; 359 invalides sont isolés ; 429 événements plus tardifs que le watermark sont écartés des fenêtres.
+- **Délai d'émission des fenêtres :** environ 135 s après la fin d'une fenêtre d'1 minute. C'est le prix du mode append : une fenêtre n'est écrite qu'une fois le watermark de 2 minutes dépassé, donc définitive. Un essai de 3 minutes ne ferme donc que peu de fenêtres, et la fenêtre de paiements de 5 minutes n'a eu le temps de se fermer que dans l'essai normal.
+- **Garantie obtenue :** exactly-once jusqu'aux tables Delta. Kafka rejoue les offsets du lot interrompu, et le puits Delta ignore un lot déjà validé, grâce à l'identifiant du lot enregistré dans le journal de transactions.
 
 ## 7. Spark sur Kubernetes
 
@@ -206,23 +210,30 @@ Machine : 12 cœurs, 7,4 Gio pour Docker. Spark en `local[*]`, 24 partitions de 
 | Jointures Spark | interactions (4 975 000) × produits : SortMergeJoin / broadcast / AQE par défaut | 4,67 s et 34,8 Mo de shuffle / 1,78 s et 0,1 Mo / 1,81 s ; résultats identiques | `preuves/metriques/bench_jointure.json`, `preuves/plans/bench_jointure_*.txt` |
 | Skew | équilibré / `--skew 0.4` / salage (16) / AQE / broadcast | durée de la plus longue task : 0,55 s / 1,24 s / 1,14 s / (à refaire) / 0,01 s ; lignes reçues par la plus grosse task : 246 225 / 2 128 777 / 502 774 / (à refaire) / 136 | `preuves/metriques/bench_skew.json` |
 | Scalabilité batch | échelles 0.1 / 0.5 / 1 (505 000 / 2 525 000 / 5 050 000 interactions) | 188,5 s / 201,1 s / 232,9 s pour Bronze + Silver + Gold (1 essai) | `preuves/metriques/scalabilite_batch.json` |
-| Scalabilité streaming | 100 et 1 000 clics/s | à venir | |
-| Résilience | panne de 1 puis 2 nœuds CockroachDB ; `kill -9` du driver de streaming | à venir | |
+| Scalabilité streaming | 100 et 1 000 clics/s, 3 minutes chacun | débit traité 125/s et 1 061/s ; latence p50 5,4 s et 3,1 s, p95 26,3 s et 10,8 s ; 0 perte (18 000 et 180 000 messages) | `preuves/metriques/flux_mesures.json`, `preuves/logs/mission5_*.log` |
+| Résilience | `kill -9` du driver de streaming en plein flux, relance sur les mêmes checkpoints | Kafka 24 675 messages = Bronze 24 675, 0 perdu ; 0 fenêtre en double ; premier lot repris 1 min 32 s après la panne, retard rattrapé à 1 min 43 s en un lot (8 725 lignes à 650/s) | `preuves/logs/mission7_reprise.log` |
+| Résilience | panne de 1 puis 2 nœuds CockroachDB | à venir | |
 
 Lecture rapide :
 - **Jointures.** Diffuser la table produits (10 000 lignes) supprime le shuffle du gros côté. L'AQE choisit seul la diffusion, d'après la taille réelle mesurée.
 - **Skew.** Sans correction, une task reçoit 40 % des lignes (2,1 millions contre 123 000 en médiane). Le salage ramène le maximum à 503 000 lignes ; la diffusion supprime le problème.
 - **AQE contre skew.** La première mesure de la variante AQE n'a rien découpé. Les seuils de l'AQE portent sur les octets compressés du shuffle, et la partition chaude, faite d'une seule valeur répétée, se compresse très bien : elle restait sous le facteur de 3 × la médiane. Le benchmark règle maintenant les seuils d'après la taille mesurée et enregistre le plan final (`SortMergeJoin(skew=true)`) ; la mesure est à refaire.
+- **Streaming.** La latence p95 est plus haute à 100/s qu'à 1 000/s : les premiers micro-lots, ralentis par le démarrage de Spark (jusqu'à 21 s), pèsent plus lourd quand il y a peu de messages. À 1 000/s, le débit traité suit le débit d'entrée, sans retard d'offsets.
 - **Scalabilité.** Volume × 10, durée × 1,24 : à petite échelle, le temps est surtout fixe (démarrage de Spark, écritures Delta, petits fichiers) ; le débit passe de 2 679 à 21 683 lignes/s.
 
 **Latence de bout en bout :** définie entre `ts_envoi` (horodatage posé par le producteur) et `_ecrit_a` (écriture de la ligne en Bronze par le micro-lot).
 
 ## 10. Résilience
 
-Protocole prévu (`scripts/mission7_panne_crdb.ps1`). Une charge de transactions tourne pendant 180 s. On arrête `crdb3` à 40 s, puis `crdb2` à 80 s ; `crdb2` redémarre à 110 s, puis `crdb3` à 130 s. Chaque seconde, on note les transactions réussies, les erreurs, la latence et le nœud qui a répondu.
+**CockroachDB : panne de nœuds** (protocole prêt, `scripts/mission7_panne_crdb.ps1`). Une charge de transactions tourne pendant 180 s. On arrête `crdb3` à 40 s, puis `crdb2` à 80 s ; `crdb2` redémarre à 110 s, puis `crdb3` à 130 s. Chaque seconde, on note les transactions réussies, les erreurs, la latence et le nœud qui a répondu.
 Avec 1 nœud arrêté, le quorum (2 sur 3) tient : il ne doit y avoir aucune perte. Avec 2 nœuds arrêtés, plus de quorum : les écritures doivent échouer (délai de 5 s) sans jamais renvoyer un faux succès. Le bilan final compte les commits perdus ou ambigus.
-Pour le streaming, `kill -9` du driver au milieu d'un flux avec doublons, puis relance sur les mêmes checkpoints : on vérifie qu'aucun événement n'est perdu ni dupliqué dans Bronze et dans les fenêtres.
-C'est une reprise, pas de la haute disponibilité : entre la panne et la relance, rien n'est traité.
+**Streaming : panne du driver** (`scripts/mission5_streaming.ps1`, `preuves/logs/mission7_reprise.log`).
+- **Déroulé :** le producteur envoie 100 clics/s pendant 240 s, avec des doublons. Le driver est tué (`kill -9`) à 13:41:46 UTC, en pleine écriture de micro-lots ; le journal montre les lots interrompus. Le producteur continue sans consommateur, puis le pipeline est relancé 31 s plus tard sur les mêmes checkpoints.
+- **Reprise :** Spark relit le journal des offsets et rejoue le lot 5, interrompu par la panne. Le premier lot reprend 61 s après la relance (démarrage de Spark compris), puis le lot 7 absorbe le retard accumulé : 8 725 lignes à 650 lignes/s.
+- **Bilan :** 24 675 messages dans Kafka et 24 675 en Bronze, donc 0 perte et aucun lot écrit deux fois. Les 675 lignes de plus que les 24 000 événements distincts sont les doublons envoyés par le producteur ; Bronze les garde, puisqu'il stocke le brut. Aucune fenêtre en double.
+- **Coût :** les événements publiés pendant la coupure attendent la reprise, d'où une latence p95 de 73 s et un maximum de 85 s pour cet essai.
+
+C'est une reprise, pas de la haute disponibilité : entre la panne et le premier lot repris (1 min 32 s), rien n'est traité.
 
 ## 11. Limites connues et pistes
 

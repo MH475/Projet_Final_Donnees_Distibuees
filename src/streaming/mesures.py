@@ -89,7 +89,8 @@ def main():
         cm = [l for l in lignes if l["requete"] == "clics_produit_minute"]
         res["progression"] = {
             "ecartes_watermark_total": sum(l["ecartes_watermark"] or 0 for l in cm),
-            "retard_offsets_max": max((l["retard_offsets_max"] or 0) for l in lignes) if lignes else None,
+            # la métrique Kafka arrive tantôt en nombre, tantôt en texte ("0") : convertie avant le max
+            "retard_offsets_max": max(int(float(l["retard_offsets_max"] or 0)) for l in lignes) if lignes else None,
             "duree_lot_ms_max": max((l["triggerExecution_ms"] or 0) for l in lignes) if lignes else None}
     print(json.dumps(res, indent=2, ensure_ascii=False))
     Journal("flux_mesures").noter(a.essai, res)

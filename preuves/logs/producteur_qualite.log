@@ -1,0 +1,20 @@
+Flux : scénario mix, débit 100/s, cible kafka, durée 180 s
+     10 s       1000 clics       24 commandes  débit visé 100/s
+     20 s       2000 clics       59 commandes  débit visé 100/s
+     30 s       3000 clics       95 commandes  débit visé 100/s
+     40 s       4000 clics      137 commandes  débit visé 100/s
+     50 s       5000 clics      158 commandes  débit visé 100/s
+     60 s       6000 clics      186 commandes  débit visé 100/s
+     70 s       7000 clics      211 commandes  débit visé 100/s
+     80 s       8000 clics      250 commandes  débit visé 100/s
+     90 s       9000 clics      277 commandes  débit visé 100/s
+    100 s      10000 clics      309 commandes  débit visé 100/s
+    110 s      11000 clics      339 commandes  débit visé 100/s
+    120 s      12000 clics      362 commandes  débit visé 100/s
+    130 s      13000 clics      407 commandes  débit visé 100/s
+    140 s      14000 clics      440 commandes  débit visé 100/s
+    150 s      15000 clics      466 commandes  débit visé 100/s
+    160 s      16000 clics      499 commandes  débit visé 100/s
+    170 s      17000 clics      528 commandes  débit visé 100/s
+    180 s      18000 clics      560 commandes  débit visé 100/s
+Terminé : 18000 clics, 560 commandes en 180 s

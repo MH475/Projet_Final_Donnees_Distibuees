@@ -1,0 +1,12 @@
+    Topic: clicks	TopicId: TDInpDFiRVmd5yALDoGZIg	PartitionCount: 6	ReplicationFactor: 1	Configs:
+    Topic: orders	TopicId: 1MXxRs6eRCGDyXqNSYNl9g	PartitionCount: 3	ReplicationFactor: 1	Configs:
+    Topic: payments	TopicId: vUVrbZgWQ6Ghe6WzqjoYUg	PartitionCount: 3	ReplicationFactor: 1	Configs:
+    Topic: clicks	TopicId: 4WIn6txESqG1SbijpjgktQ	PartitionCount: 6	ReplicationFactor: 1	Configs:
+    Topic: orders	TopicId: CUuAy6deT8K3BrGcQskcWg	PartitionCount: 3	ReplicationFactor: 1	Configs:
+    Topic: payments	TopicId: PnSbnWmIRSmrbe193k71tQ	PartitionCount: 3	ReplicationFactor: 1	Configs:
+    Topic: clicks	TopicId: 2ysq1sDsRK-x1V5qhDCw1A	PartitionCount: 6	ReplicationFactor: 1	Configs:
+    Topic: orders	TopicId: 4Ba_vXLkROad2XvGeF0CNg	PartitionCount: 3	ReplicationFactor: 1	Configs:
+    Topic: payments	TopicId: 99naevh-Rje5VTR-P9FJWg	PartitionCount: 3	ReplicationFactor: 1	Configs:
+    Topic: clicks	TopicId: 8jKmuyJ7S_agC-mFPGrCbw	PartitionCount: 6	ReplicationFactor: 1	Configs:
+    Topic: orders	TopicId: z7IBrcaMQIm3QDXHeH16kw	PartitionCount: 3	ReplicationFactor: 1	Configs:
+    Topic: payments	TopicId: V3ZJ5SCATbGnB2RrcEQZiw	PartitionCount: 3	ReplicationFactor: 1	Configs:

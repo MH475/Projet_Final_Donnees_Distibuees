@@ -1,0 +1,25 @@
+Flux : scénario normal, débit 100/s, cible kafka, durée 180 s
+     10 s       1000 clics       29 commandes  débit visé 100/s
+     20 s       2000 clics       51 commandes  débit visé 100/s
+     30 s       3000 clics       80 commandes  débit visé 100/s
+     40 s       4000 clics      110 commandes  débit visé 100/s
+     50 s       5000 clics      139 commandes  débit visé 100/s
+     60 s       6000 clics      159 commandes  débit visé 100/s
+     70 s       7000 clics      187 commandes  débit visé 100/s
+  attention : retard de 5.5 s, le producteur ne suit pas le débit visé
+  attention : retard de 4.6 s, le producteur ne suit pas le débit visé
+  attention : retard de 3.8 s, le producteur ne suit pas le débit visé
+  attention : retard de 2.9 s, le producteur ne suit pas le débit visé
+  attention : retard de 2.0 s, le producteur ne suit pas le débit visé
+     80 s       8000 clics      231 commandes  débit visé 100/s
+     90 s       9000 clics      255 commandes  débit visé 100/s
+    100 s      10000 clics      292 commandes  débit visé 100/s
+    110 s      11000 clics      326 commandes  débit visé 100/s
+    120 s      12000 clics      351 commandes  débit visé 100/s
+    130 s      13000 clics      380 commandes  débit visé 100/s
+    140 s      14000 clics      417 commandes  débit visé 100/s
+    150 s      15000 clics      445 commandes  débit visé 100/s
+    160 s      16000 clics      473 commandes  débit visé 100/s
+    170 s      17000 clics      501 commandes  débit visé 100/s
+    180 s      18000 clics      535 commandes  débit visé 100/s
+Terminé : 18000 clics, 535 commandes en 180 s

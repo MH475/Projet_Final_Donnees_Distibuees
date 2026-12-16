@@ -1,0 +1,226 @@
+
+### 2026-12-16 14:14:33
+> python -m src.streaming.pipeline --essai normal --duree 240
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-5e5698f6-547e-4f67-bf66-789c058d405c;1.0
+	:: modules in use:
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   14  |   11  |   11  |   0   ||   14  |   11  |
+	---------------------------------------------------------------------
+==============================================================================
+ Streaming, essai « normal » : watermark 2 minutes, déclencheur 5 seconds
+==============================================================================
+Requêtes démarrées : bronze_clicks, bronze_payments, clics_produit_minute, paiements_5min
+Spark UI : http://localhost:4040 (onglet Structured Streaming)
+  13:15:32+00:00 bronze_clicks          lot    0     3600 lignes  entrée        0/s  traité      219/s  retard 0  écartés 0
+  13:15:32+00:00 bronze_payments        lot    0       88 lignes  entrée        0/s  traité        5/s  retard 0  écartés 0
+  13:15:32+00:00 clics_produit_minute   lot    0     3600 lignes  entrée        0/s  traité      245/s  retard 0  écartés 0
+  13:15:32+00:00 paiements_5min         lot    0       88 lignes  entrée        0/s  traité        6/s  retard 0  écartés 0
+  13:15:42+00:00 bronze_clicks          lot    0     3600 lignes  entrée        0/s  traité      219/s  retard 0  écartés 0
+  13:15:42+00:00 bronze_payments        lot    0       88 lignes  entrée        0/s  traité        5/s  retard 0  écartés 0
+  13:15:42+00:00 clics_produit_minute   lot    0     3600 lignes  entrée        0/s  traité      245/s  retard 0  écartés 0
+  13:15:42+00:00 paiements_5min         lot    0       88 lignes  entrée        0/s  traité        6/s  retard 0  écartés 0
+  13:15:52+00:00 bronze_clicks          lot    1     1300 lignes  entrée       79/s  traité       64/s  retard 0  écartés 0
+  13:15:52+00:00 bronze_payments        lot    1       37 lignes  entrée        2/s  traité        2/s  retard 0  écartés 0
+  13:15:52+00:00 clics_produit_minute   lot    1     1300 lignes  entrée       88/s  traité       61/s  retard 0  écartés 0
+  13:15:52+00:00 paiements_5min         lot    1       37 lignes  entrée        3/s  traité        2/s  retard 0  écartés 0
+  13:16:02+00:00 bronze_clicks          lot    3      160 lignes  entrée       21/s  traité       21/s  retard 0  écartés 0
+  13:16:02+00:00 bronze_payments        lot    3        5 lignes  entrée        1/s  traité        1/s  retard 0  écartés 0
+  13:16:02+00:00 clics_produit_minute   lot    2     2200 lignes  entrée      104/s  traité      155/s  retard 0  écartés 0
+  13:16:02+00:00 paiements_5min         lot    2       54 lignes  entrée        3/s  traité        6/s  retard 0  écartés 0
+  13:16:12+00:00 bronze_clicks          lot    4     1340 lignes  entrée      174/s  traité      171/s  retard 0  écartés 0
+  13:16:12+00:00 bronze_payments        lot    4       56 lignes  entrée        6/s  traité       10/s  retard 0  écartés 0
+  13:16:12+00:00 clics_produit_minute   lot    3     1400 lignes  entrée       98/s  traité      154/s  retard 0  écartés 0
+  13:16:12+00:00 paiements_5min         lot    3       37 lignes  entrée        4/s  traité        4/s  retard 0  écartés 0
+  13:16:22+00:00 bronze_clicks          lot    6      600 lignes  entrée       92/s  traité      118/s  retard 0  écartés 0
+  13:16:22+00:00 bronze_payments        lot    6       17 lignes  entrée        3/s  traité        3/s  retard 0  écartés 0
+  13:16:22+00:00 clics_produit_minute   lot    4      900 lignes  entrée       99/s  traité      135/s  retard 0  écartés 0
+  13:16:22+00:00 paiements_5min         lot    5       22 lignes  entrée        3/s  traité        3/s  retard 0  écartés 0
+  13:16:32+00:00 bronze_clicks          lot    7      561 lignes  entrée      110/s  traité       99/s  retard 0  écartés 0
+  13:16:32+00:00 bronze_payments        lot    8       29 lignes  entrée        4/s  traité        5/s  retard 0  écartés 0
+  13:16:32+00:00 clics_produit_minute   lot    5      700 lignes  entrée      105/s  traité       83/s  retard 0  écartés 0
+  13:16:32+00:00 paiements_5min         lot    6       30 lignes  entrée        4/s  traité        4/s  retard 0  écartés 0
+  13:16:42+00:00 bronze_clicks          lot    9      600 lignes  entrée      105/s  traité      106/s  retard 0  écartés 0
+  13:16:42+00:00 bronze_payments        lot    9       14 lignes  entrée        3/s  traité        2/s  retard 0  écartés 0
+  13:16:42+00:00 clics_produit_minute   lot    7      700 lignes  entrée       99/s  traité      107/s  retard 0  écartés 0
+  13:16:42+00:00 paiements_5min         lot    7       27 lignes  entrée        3/s  traité        4/s  retard 0  écartés 0
+  13:16:52+00:00 bronze_clicks          lot   10      600 lignes  entrée      105/s  traité       47/s  retard 0  écartés 0
+  13:16:52+00:00 bronze_payments        lot   10       13 lignes  entrée        2/s  traité        1/s  retard 0  écartés 0
+  13:16:52+00:00 clics_produit_minute   lot    8      700 lignes  entrée      107/s  traité       94/s  retard 0  écartés 0
+  13:16:52+00:00 paiements_5min         lot    9       17 lignes  entrée        3/s  traité        2/s  retard 0  écartés 0
+  13:17:02+00:00 bronze_clicks          lot   11     1200 lignes  entrée       94/s  traité      112/s  retard 0  écartés 0
+  13:17:02+00:00 bronze_payments        lot   11       39 lignes  entrée        3/s  traité        5/s  retard 0  écartés 0
+  13:17:02+00:00 clics_produit_minute   lot    9      700 lignes  entrée       94/s  traité      108/s  retard 0  écartés 0
+  13:17:02+00:00 paiements_5min         lot    9       17 lignes  entrée        3/s  traité        2/s  retard 0  écartés 0
+  13:17:12+00:00 bronze_clicks          lot   12     1100 lignes  entrée      103/s  traité      185/s  retard 0  écartés 0
+  13:17:12+00:00 bronze_payments        lot   12       31 lignes  entrée        4/s  traité        3/s  retard 0  écartés 0
+  13:17:12+00:00 clics_produit_minute   lot   10      700 lignes  entrée      108/s  traité       49/s  retard 0  écartés 0
+  13:17:12+00:00 paiements_5min         lot   10       22 lignes  entrée        3/s  traité        1/s  retard 0  écartés 0
+  13:17:23+00:00 bronze_clicks          lot   13      600 lignes  entrée      101/s  traité       86/s  retard 0  écartés 0
+  13:17:23+00:00 bronze_payments        lot   14       21 lignes  entrée        3/s  traité        3/s  retard 0  écartés 0
+  13:17:23+00:00 clics_produit_minute   lot   11     1400 lignes  entrée       98/s  traité      188/s  retard 0  écartés 0
+  13:17:23+00:00 paiements_5min         lot   11       59 lignes  entrée        4/s  traité        8/s  retard 0  écartés 0
+  13:17:33+00:00 bronze_clicks          lot   15      900 lignes  entrée      103/s  traité      109/s  retard 0  écartés 0
+  13:17:33+00:00 bronze_payments        lot   15       17 lignes  entrée        2/s  traité        2/s  retard 0  écartés 0
+  13:17:33+00:00 clics_produit_minute   lot   12      700 lignes  entrée       94/s  traité       49/s  retard 0  écartés 0
+  13:17:33+00:00 paiements_5min         lot   12       21 lignes  entrée        3/s  traité        2/s  retard 0  écartés 0
+  13:17:43+00:00 bronze_clicks          lot   16      800 lignes  entrée       97/s  traité      162/s  retard 0  écartés 0
+  13:17:43+00:00 bronze_payments        lot   16       24 lignes  entrée        2/s  traité        3/s  retard 0  écartés 0
+  13:17:43+00:00 clics_produit_minute   lot   13     1500 lignes  entrée      105/s  traité      221/s  retard 0  écartés 0
+  13:17:43+00:00 paiements_5min         lot   13       31 lignes  entrée        2/s  traité        4/s  retard 0  écartés 0
+  13:17:53+00:00 bronze_clicks          lot   17      500 lignes  entrée      101/s  traité       78/s  retard 0  écartés 0
+  13:17:53+00:00 bronze_payments        lot   17       16 lignes  entrée        2/s  traité        3/s  retard 0  écartés 0
+  13:17:53+00:00 clics_produit_minute   lot   15        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:17:53+00:00 paiements_5min         lot   15        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:03+00:00 bronze_clicks          lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:03+00:00 bronze_payments        lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:03+00:00 clics_produit_minute   lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:03+00:00 paiements_5min         lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:13+00:00 bronze_clicks          lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:13+00:00 bronze_payments        lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:13+00:00 clics_produit_minute   lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:13+00:00 paiements_5min         lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:23+00:00 bronze_clicks          lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:23+00:00 bronze_payments        lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:23+00:00 clics_produit_minute   lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:23+00:00 paiements_5min         lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:33+00:00 bronze_clicks          lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:33+00:00 bronze_payments        lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:33+00:00 clics_produit_minute   lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:33+00:00 paiements_5min         lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:43+00:00 bronze_clicks          lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:43+00:00 bronze_payments        lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:43+00:00 clics_produit_minute   lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:43+00:00 paiements_5min         lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:53+00:00 bronze_clicks          lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:53+00:00 bronze_payments        lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:53+00:00 clics_produit_minute   lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:18:53+00:00 paiements_5min         lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:19:03+00:00 bronze_clicks          lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:19:03+00:00 bronze_payments        lot   18        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:19:03+00:00 clics_produit_minute   lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+  13:19:03+00:00 paiements_5min         lot   16        0 lignes  entrée        0/s  traité        0/s  retard 0  écartés 0
+Requêtes arrêtées proprement.
+
+### 2026-12-16 14:19:15
+> tail -3 preuves/logs/producteur_normal.log; python -m src.streaming.mesures --essai normal
+    170 s      17000 clics      501 commandes  débit visé 100/s
+    180 s      18000 clics      535 commandes  débit visé 100/s
+Terminé : 18000 clics, 535 commandes en 180 s
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-0fa2621d-4ca6-4884-b1e2-4b2e5c19268d;1.0
+	:: modules in use:
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   14  |   0   |   0   |   0   ||   14  |   0   |
+	---------------------------------------------------------------------
+==============================================================================
+ Mesures de l'essai « normal »
+==============================================================================
+Fenêtres de paiements validés (5 min) :
++-------------------+-------------------+------------+--------------+-----------------------+------------------+
+|debut              |fin                |nb_paiements|montant_valide|ecrit_a                |delai_emission_s  |
++-------------------+-------------------+------------+--------------+-----------------------+------------------+
+|2026-12-16 13:10:00|2026-12-16 13:15:00|47          |3688.65       |2026-12-16 13:17:15.341|135.34100008010864|
++-------------------+-------------------+------------+--------------+-----------------------+------------------+
+Top produits sur la dernière minute écrite :
++-------------------+-------------------+----------+--------+---------+----------------------+------------------+
+|debut              |fin                |product_id|nb_clics|nb_achats|ecrit_a               |delai_emission_s  |
++-------------------+-------------------+----------+--------+---------+----------------------+------------------+
+|2026-12-16 13:14:00|2026-12-16 13:15:00|P03844    |5       |0        |2026-12-16 13:17:15.42|135.42000007629395|
+|2026-12-16 13:14:00|2026-12-16 13:15:00|P04936    |4       |0        |2026-12-16 13:17:15.42|135.42000007629395|
+|2026-12-16 13:14:00|2026-12-16 13:15:00|P01015    |4       |0        |2026-12-16 13:17:15.42|135.42000007629395|
+|2026-12-16 13:14:00|2026-12-16 13:15:00|P03563    |4       |0        |2026-12-16 13:17:15.42|135.42000007629395|
+|2026-12-16 13:14:00|2026-12-16 13:15:00|P08632    |4       |0        |2026-12-16 13:17:15.42|135.42000007629395|
++-------------------+-------------------+----------+--------+---------+----------------------+------------------+
+only showing top 5 rows
+{
+  "clicks": {
+    "bronze": 18000,
+    "distincts": 18000,
+    "valides_distincts": 18000,
+    "invalides": 0,
+    "debit_traite_par_s": 124.7,
+    "duree_s": 144,
+    "latence_publication_bronze_s": {
+      "p50": 5.418,
+      "p95": 26.301,
+      "p99": 34.283,
+      "max": 35.301
+    },
+    "micro_lots": 18,
+    "kafka": 18000,
+    "perdus": 0
+  },
+  "payments": {
+    "bronze": 519,
+    "distincts": 519,
+    "kafka": 519,
+    "perdus": 0
+  },
+  "clics_produit_minute": {
+    "lignes": 2032,
+    "fenetres": 1,
+    "lignes_en_double": 0,
+    "clics_comptes": 2300,
+    "delai_emission_s": {
+      "p50": 135.42,
+      "p95": 135.42,
+      "p99": 135.42,
+      "max": 135.42
+    }
+  },
+  "paiements_5min": {
+    "fenetres": 1,
+    "fenetres_en_double": 0,
+    "montant_total": 3688.65,
+    "delai_emission_s": {
+      "p50": 135.341,
+      "p95": 135.341,
+      "p99": 135.341,
+      "max": 135.341
+    }
+  },
+  "progression": {
+    "ecartes_watermark_total": 0,
+    "retard_offsets_max": "0",
+    "duree_lot_ms_max": 21335
+  }
+}
