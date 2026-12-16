@@ -1,0 +1,77 @@
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- HashAggregate (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Project (8)
+            +- BroadcastHashJoin Inner BuildRight (7)
+               :- Project (3)
+               :  +- Filter (2)
+               :     +- Scan parquet  (1)
+               +- BroadcastExchange (6)
+                  +- Filter (5)
+                     +- Scan parquet  (4)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#3201, event_type#3204, date_evenement#3212]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) Filter
+Input [3]: [product_id#3201, event_type#3204, date_evenement#3212]
+Condition : isnotnull(product_id#3201)
+
+(3) Project
+Output [2]: [product_id#3201, event_type#3204]
+Input [3]: [product_id#3201, event_type#3204, date_evenement#3212]
+
+(4) Scan parquet 
+Output [2]: [product_id#3235, categorie#3236]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string>
+
+(5) Filter
+Input [2]: [product_id#3235, categorie#3236]
+Condition : isnotnull(product_id#3235)
+
+(6) BroadcastExchange
+Input [2]: [product_id#3235, categorie#3236]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1525]
+
+(7) BroadcastHashJoin
+Left keys [1]: [product_id#3201]
+Right keys [1]: [product_id#3235]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [2]: [event_type#3204, categorie#3236]
+Input [4]: [product_id#3201, event_type#3204, product_id#3235, categorie#3236]
+
+(9) HashAggregate
+Input [2]: [event_type#3204, categorie#3236]
+Keys [2]: [categorie#3236, event_type#3204]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#3409L]
+Results [3]: [categorie#3236, event_type#3204, count#3410L]
+
+(10) Exchange
+Input [3]: [categorie#3236, event_type#3204, count#3410L]
+Arguments: hashpartitioning(categorie#3236, event_type#3204, 24), ENSURE_REQUIREMENTS, [plan_id=1530]
+
+(11) HashAggregate
+Input [3]: [categorie#3236, event_type#3204, count#3410L]
+Keys [2]: [categorie#3236, event_type#3204]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#3250L]
+Results [3]: [categorie#3236, event_type#3204, count(1)#3250L AS nb#3251L]
+
+(12) AdaptiveSparkPlan
+Output [3]: [categorie#3236, event_type#3204, nb#3251L]
+Arguments: isFinalPlan=false
+

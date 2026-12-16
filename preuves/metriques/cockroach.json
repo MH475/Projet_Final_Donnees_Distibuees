@@ -1,0 +1,98 @@
+{
+  "essais": [
+    {
+      "debut": "2026-12-16T11:48:26+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "chargement": {
+          "mois": "2026-11",
+          "tables": {
+            "clients": {
+              "lignes": 100000,
+              "duree_s": 12.1,
+              "lignes_par_s": 8294
+            },
+            "produits": {
+              "lignes": 10000,
+              "duree_s": 2.8,
+              "lignes_par_s": 3564
+            },
+            "stocks": {
+              "lignes": 10000,
+              "duree_s": 1.3,
+              "lignes_par_s": 7944
+            },
+            "commandes": {
+              "lignes": 244420,
+              "duree_s": 26.8,
+              "lignes_par_s": 9116
+            },
+            "lignes_commande": {
+              "lignes": 427447,
+              "duree_s": 20.1,
+              "lignes_par_s": 21229
+            },
+            "paiements": {
+              "lignes": 243202,
+              "duree_s": 20.3,
+              "lignes_par_s": 11975
+            }
+          }
+        }
+      }
+    },
+    {
+      "debut": "2026-12-16T12:08:33+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "chargement": {
+          "mois": "2026-11",
+          "tables": {
+            "clients": {
+              "lignes": 100000,
+              "duree_s": 12.1,
+              "lignes_par_s": 8272
+            },
+            "produits": {
+              "lignes": 10000,
+              "duree_s": 2.6,
+              "lignes_par_s": 3913
+            },
+            "stocks": {
+              "lignes": 10000,
+              "duree_s": 1.2,
+              "lignes_par_s": 8158
+            },
+            "commandes": {
+              "lignes": 244420,
+              "duree_s": 31.7,
+              "lignes_par_s": 7711
+            },
+            "lignes_commande": {
+              "lignes": 427447,
+              "duree_s": 20.9,
+              "lignes_par_s": 20463
+            },
+            "paiements": {
+              "lignes": 243202,
+              "duree_s": 24.5,
+              "lignes_par_s": 9931
+            }
+          }
+        }
+      }
+    }
+  ]
+}

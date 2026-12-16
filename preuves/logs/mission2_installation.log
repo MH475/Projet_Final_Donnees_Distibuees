@@ -1,0 +1,4 @@
+
+### 2026-12-16 13:05:05
+> pip install -q psycopg[binary] 2>&1 | tail -1; python -c 'import psycopg; print(psycopg.__version__)'
+3.3.10

@@ -1,0 +1,95 @@
+== Physical Plan ==
+* HashAggregate (16)
++- Exchange (15)
+   +- * HashAggregate (14)
+      +- * Project (13)
+         +- * SortMergeJoin Inner (12)
+            :- * Sort (6)
+            :  +- Exchange (5)
+            :     +- * Project (4)
+            :        +- * Filter (3)
+            :           +- * ColumnarToRow (2)
+            :              +- Scan parquet  (1)
+            +- * Sort (11)
+               +- Exchange (10)
+                  +- * Filter (9)
+                     +- * ColumnarToRow (8)
+                        +- Scan parquet  (7)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#799, event_type#802, date_evenement#810]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [product_id#799, event_type#802, date_evenement#810]
+
+(3) Filter [codegen id : 1]
+Input [3]: [product_id#799, event_type#802, date_evenement#810]
+Condition : isnotnull(product_id#799)
+
+(4) Project [codegen id : 1]
+Output [2]: [product_id#799, event_type#802]
+Input [3]: [product_id#799, event_type#802, date_evenement#810]
+
+(5) Exchange
+Input [2]: [product_id#799, event_type#802]
+Arguments: hashpartitioning(product_id#799, 24), ENSURE_REQUIREMENTS, [plan_id=392]
+
+(6) Sort [codegen id : 2]
+Input [2]: [product_id#799, event_type#802]
+Arguments: [product_id#799 ASC NULLS FIRST], false, 0
+
+(7) Scan parquet 
+Output [2]: [product_id#833, categorie#834]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string>
+
+(8) ColumnarToRow [codegen id : 3]
+Input [2]: [product_id#833, categorie#834]
+
+(9) Filter [codegen id : 3]
+Input [2]: [product_id#833, categorie#834]
+Condition : isnotnull(product_id#833)
+
+(10) Exchange
+Input [2]: [product_id#833, categorie#834]
+Arguments: hashpartitioning(product_id#833, 24), ENSURE_REQUIREMENTS, [plan_id=401]
+
+(11) Sort [codegen id : 4]
+Input [2]: [product_id#833, categorie#834]
+Arguments: [product_id#833 ASC NULLS FIRST], false, 0
+
+(12) SortMergeJoin [codegen id : 5]
+Left keys [1]: [product_id#799]
+Right keys [1]: [product_id#833]
+Join type: Inner
+Join condition: None
+
+(13) Project [codegen id : 5]
+Output [2]: [event_type#802, categorie#834]
+Input [4]: [product_id#799, event_type#802, product_id#833, categorie#834]
+
+(14) HashAggregate [codegen id : 5]
+Input [2]: [event_type#802, categorie#834]
+Keys [2]: [categorie#834, event_type#802]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#1007L]
+Results [3]: [categorie#834, event_type#802, count#1008L]
+
+(15) Exchange
+Input [3]: [categorie#834, event_type#802, count#1008L]
+Arguments: hashpartitioning(categorie#834, event_type#802, 24), ENSURE_REQUIREMENTS, [plan_id=410]
+
+(16) HashAggregate [codegen id : 6]
+Input [3]: [categorie#834, event_type#802, count#1008L]
+Keys [2]: [categorie#834, event_type#802]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#848L]
+Results [3]: [categorie#834, event_type#802, count(1)#848L AS nb#849L]
+

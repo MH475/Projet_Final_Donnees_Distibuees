@@ -1,0 +1,61 @@
+# Projet final -- Malo Hery
+# Soumission du job kpi_k8s.py en mode cluster : ce pod lance spark-submit, qui crée le pod driver,
+# qui crée ses executors. Le nombre d'executors (EXECUTORS) est remplacé par scripts/mission7_k8s.ps1.
+# Ressources : chaque executor demande 0,5 cœur et 1 Go (+ 384 Mo de surcoût), plafonné à 1 cœur.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: spark-submit-kpi
+  namespace: ecommerce
+spec:
+  serviceAccountName: spark
+  restartPolicy: Never
+  volumes:
+    - name: job
+      configMap:
+        name: job-kpi
+  containers:
+    - name: submit
+      image: spark:3.5.3-scala2.12-java17-python3-ubuntu
+      imagePullPolicy: IfNotPresent
+      volumeMounts:
+        - name: job
+          mountPath: /opt/job
+      command: ["/opt/spark/bin/spark-submit"]
+      args:
+        - --master
+        - k8s://https://kubernetes.default.svc
+        - --deploy-mode
+        - cluster
+        - --name
+        - kpi-k8s
+        - --conf
+        - spark.kubernetes.namespace=ecommerce
+        - --conf
+        - spark.kubernetes.container.image=spark:3.5.3-scala2.12-java17-python3-ubuntu
+        - --conf
+        - spark.kubernetes.container.image.pullPolicy=IfNotPresent
+        - --conf
+        - spark.kubernetes.authenticate.driver.serviceAccountName=spark
+        - --conf
+        - spark.kubernetes.driver.podTemplateFile=/opt/job/driver-template.yaml
+        - --conf
+        - spark.executor.instances=EXECUTORS
+        - --conf
+        - spark.executor.cores=1
+        - --conf
+        - spark.kubernetes.executor.request.cores=500m
+        - --conf
+        - spark.kubernetes.executor.limit.cores=1
+        - --conf
+        - spark.executor.memory=1g
+        - --conf
+        - spark.driver.memory=1g
+        - --conf
+        - spark.kubernetes.driver.request.cores=500m
+        - --conf
+        - spark.sql.shuffle.partitions=48
+        - --conf
+        - spark.jars.ivy=/tmp/.ivy
+        - local:///opt/job/kpi_k8s.py
+        - "20000000"

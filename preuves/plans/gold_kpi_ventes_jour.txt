@@ -1,0 +1,82 @@
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- Sort (12)
+   +- Exchange (11)
+      +- Project (10)
+         +- HashAggregate (9)
+            +- Exchange (8)
+               +- HashAggregate (7)
+                  +- HashAggregate (6)
+                     +- Exchange (5)
+                        +- HashAggregate (4)
+                           +- Expand (3)
+                              +- Project (2)
+                                 +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [5]: [order_id#4789, user_id#4793, montant_ligne#4798, date#4799, mois#4800]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse_skew/gold/fait_ventes]
+ReadSchema: struct<order_id:string,user_id:string,montant_ligne:double,date:date>
+
+(2) Project
+Output [4]: [order_id#4789, user_id#4793, montant_ligne#4798, date#4799]
+Input [5]: [order_id#4789, user_id#4793, montant_ligne#4798, date#4799, mois#4800]
+
+(3) Expand
+Input [4]: [order_id#4789, user_id#4793, montant_ligne#4798, date#4799]
+Arguments: [[date#4799, null, null, 0, montant_ligne#4798], [date#4799, order_id#4789, null, 1, null], [date#4799, null, user_id#4793, 2, null]], [date#4799, order_id#6089, user_id#6090, gid#6088, montant_ligne#6091]
+
+(4) HashAggregate
+Input [5]: [date#4799, order_id#6089, user_id#6090, gid#6088, montant_ligne#6091]
+Keys [4]: [date#4799, order_id#6089, user_id#6090, gid#6088]
+Functions [1]: [partial_sum(montant_ligne#6091)]
+Aggregate Attributes [1]: [sum#6102]
+Results [5]: [date#4799, order_id#6089, user_id#6090, gid#6088, sum#6103]
+
+(5) Exchange
+Input [5]: [date#4799, order_id#6089, user_id#6090, gid#6088, sum#6103]
+Arguments: hashpartitioning(date#4799, order_id#6089, user_id#6090, gid#6088, 24), ENSURE_REQUIREMENTS, [plan_id=1588]
+
+(6) HashAggregate
+Input [5]: [date#4799, order_id#6089, user_id#6090, gid#6088, sum#6103]
+Keys [4]: [date#4799, order_id#6089, user_id#6090, gid#6088]
+Functions [1]: [sum(montant_ligne#6091)]
+Aggregate Attributes [1]: [sum(montant_ligne#6091)#4825]
+Results [5]: [date#4799, order_id#6089, user_id#6090, gid#6088, sum(montant_ligne#6091)#4825 AS sum(montant_ligne)#6092]
+
+(7) HashAggregate
+Input [5]: [date#4799, order_id#6089, user_id#6090, gid#6088, sum(montant_ligne)#6092]
+Keys [1]: [date#4799]
+Functions [3]: [partial_first(sum(montant_ligne)#6092, true) FILTER (WHERE (gid#6088 = 0)), partial_count(order_id#6089) FILTER (WHERE (gid#6088 = 1)), partial_count(user_id#6090) FILTER (WHERE (gid#6088 = 2))]
+Aggregate Attributes [4]: [first#6094, valueSet#6095, count#6096L, count#6097L]
+Results [5]: [date#4799, first#6098, valueSet#6099, count#6100L, count#6101L]
+
+(8) Exchange
+Input [5]: [date#4799, first#6098, valueSet#6099, count#6100L, count#6101L]
+Arguments: hashpartitioning(date#4799, 24), ENSURE_REQUIREMENTS, [plan_id=1592]
+
+(9) HashAggregate
+Input [5]: [date#4799, first#6098, valueSet#6099, count#6100L, count#6101L]
+Keys [1]: [date#4799]
+Functions [3]: [first(sum(montant_ligne)#6092, true), count(order_id#6089), count(user_id#6090)]
+Aggregate Attributes [3]: [first(sum(montant_ligne)#6092) ignore nulls#6093, count(order_id#6089)#4829L, count(user_id#6090)#4830L]
+Results [4]: [date#4799, round(first(sum(montant_ligne)#6092) ignore nulls#6093, 2) AS chiffre_affaires#4826, count(order_id#6089)#4829L AS nb_commandes#4827L, count(user_id#6090)#4830L AS nb_clients#4828L]
+
+(10) Project
+Output [5]: [date#4799, chiffre_affaires#4826, nb_commandes#4827L, nb_clients#4828L, round((chiffre_affaires#4826 / cast(nb_commandes#4827L as double)), 2) AS panier_moyen#4836]
+Input [4]: [date#4799, chiffre_affaires#4826, nb_commandes#4827L, nb_clients#4828L]
+
+(11) Exchange
+Input [5]: [date#4799, chiffre_affaires#4826, nb_commandes#4827L, nb_clients#4828L, panier_moyen#4836]
+Arguments: rangepartitioning(date#4799 ASC NULLS FIRST, 24), ENSURE_REQUIREMENTS, [plan_id=1596]
+
+(12) Sort
+Input [5]: [date#4799, chiffre_affaires#4826, nb_commandes#4827L, nb_clients#4828L, panier_moyen#4836]
+Arguments: [date#4799 ASC NULLS FIRST], true, 0
+
+(13) AdaptiveSparkPlan
+Output [5]: [date#4799, chiffre_affaires#4826, nb_commandes#4827L, nb_clients#4828L, panier_moyen#4836]
+Arguments: isFinalPlan=false
+

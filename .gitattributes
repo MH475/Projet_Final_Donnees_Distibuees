@@ -1,0 +1,7 @@
+# Projet final -- Malo Hery
+# Fins de ligne normalisées dans le dépôt ; scripts PowerShell en CRLF, scripts shell en LF.
+* text=auto
+*.ps1 text eol=crlf
+*.sh  text eol=lf
+*.png binary
+*.pdf binary

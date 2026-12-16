@@ -1,0 +1,96 @@
+{
+  "essais": [
+    {
+      "debut": "2026-12-16T09:39:08+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "resultats": {
+          "0.1": {
+            "lignes": {
+              "clients": 10000,
+              "produits": 1000,
+              "interactions": 505000,
+              "commandes": 50500,
+              "lignes_commande": 87598,
+              "paiements": 50500
+            },
+            "essais": [
+              {
+                "bronze": 46.37,
+                "silver": 77.06,
+                "gold": 65.05,
+                "total": 188.48
+              }
+            ],
+            "mediane": {
+              "bronze": 46.37,
+              "silver": 77.06,
+              "gold": 65.05,
+              "total": 188.48
+            },
+            "debit_interactions_par_s": 2679,
+            "taille_brute_mo": 48.3
+          },
+          "0.5": {
+            "lignes": {
+              "clients": 50000,
+              "produits": 5000,
+              "interactions": 2525000,
+              "commandes": 252500,
+              "lignes_commande": 436945,
+              "paiements": 252500
+            },
+            "essais": [
+              {
+                "bronze": 41.48,
+                "silver": 88.78,
+                "gold": 70.81,
+                "total": 201.07
+              }
+            ],
+            "mediane": {
+              "bronze": 41.48,
+              "silver": 88.78,
+              "gold": 70.81,
+              "total": 201.07
+            },
+            "debit_interactions_par_s": 12558,
+            "taille_brute_mo": 241.4
+          },
+          "1.0": {
+            "lignes": {
+              "clients": 100000,
+              "produits": 10000,
+              "interactions": 5050000,
+              "commandes": 505000,
+              "lignes_commande": 875130,
+              "paiements": 505000
+            },
+            "essais": [
+              {
+                "bronze": 49.35,
+                "silver": 108.97,
+                "gold": 74.58,
+                "total": 232.9
+              }
+            ],
+            "mediane": {
+              "bronze": 49.35,
+              "silver": 108.97,
+              "gold": 74.58,
+              "total": 232.9
+            },
+            "debit_interactions_par_s": 21683,
+            "taille_brute_mo": 482.9
+          }
+        }
+      }
+    }
+  ]
+}

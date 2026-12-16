@@ -1,0 +1,11 @@
+# Projet final -- Malo Hery
+# Feast en local : magasin hors ligne = les fichiers Parquet écrits par Spark ; magasin en ligne = SQLite.
+project: ecommerce
+provider: local
+registry: ../../../data/feast/registry.db
+online_store:
+  type: sqlite
+  path: ../../../data/feast/online_store.db
+offline_store:
+  type: file
+entity_key_serialization_version: 3

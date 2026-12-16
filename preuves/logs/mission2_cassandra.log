@@ -1,0 +1,154 @@
+
+### 2026-12-16 13:06:19
+> [pf-cassandra] cqlsh -f cql/schema.cql
+
+### 2026-12-16 13:06:20
+> python -m src.bases.charger_cassandra --lakehouse data/lakehouse_skew --du 2026-11-01 --au 2026-11-07
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+com.datastax.spark#spark-cassandra-connector_2.12 added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-4af0dc62-7e95-49fa-9a14-dd7b6f6ad73f;1.0
+	:: modules in use:
+	com.datastax.oss#java-driver-shaded-guava;25.1-jre-graal-sub-1 from central in [default]
+	com.datastax.oss#native-protocol;1.5.1 from central in [default]
+	com.datastax.spark#spark-cassandra-connector-driver_2.12;3.5.1 from central in [default]
+	com.datastax.spark#spark-cassandra-connector_2.12;3.5.1 from central in [default]
+	com.thoughtworks.paranamer#paranamer;2.8 from central in [default]
+	com.typesafe#config;1.4.1 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	io.dropwizard.metrics#metrics-core;4.1.18 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.cassandra#java-driver-core-shaded;4.18.1 from central in [default]
+	org.apache.cassandra#java-driver-mapper-runtime;4.18.1 from central in [default]
+	org.apache.cassandra#java-driver-query-builder;4.18.1 from central in [default]
+	org.apache.commons#commons-lang3;3.10 from central in [default]
+	org.hdrhistogram#HdrHistogram;2.1.12 from central in [default]
+	org.reactivestreams#reactive-streams;1.0.3 from central in [default]
+	org.scala-lang#scala-reflect;2.12.19 from central in [default]
+	org.scala-lang.modules#scala-collection-compat_2.12;2.11.0 from central in [default]
+	org.slf4j#slf4j-api;1.7.26 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   19  |   0   |   0   |   0   ||   19  |   0   |
+	---------------------------------------------------------------------
+==============================================================================
+ Cassandra : 570 375 interactions du 2026-11-01 au 2026-11-07 (data/lakehouse_skew)
+==============================================================================
+  interactions_par_client                570 375 lignes en   29.2 s (19 565 lignes/s)
+  interactions_par_produit_jour          570 375 lignes en   14.6 s (39 015 lignes/s)
+  interactions_par_produit_jour_seau     570 375 lignes en   17.4 s (32 770 lignes/s)
+  compteurs_produit_jour                 135 925 lignes en   17.8 s (7 616 lignes/s)
+Historique de U092878 en novembre (relu depuis Cassandra) :
++-------------------+----------------+----------+
+|event_ts           |event_type      |product_id|
++-------------------+----------------+----------+
+|2026-11-02 10:06:18|view            |P00713    |
+|2026-11-02 10:05:09|view            |P00042    |
+|2026-11-02 10:04:10|view            |P02118    |
+|2026-11-02 10:03:14|remove_from_cart|P07104    |
+|2026-11-02 10:02:53|remove_from_cart|P08801    |
++-------------------+----------------+----------+
+only showing top 5 rows
+
+### 2026-12-16 13:08:13
+> [pf-cassandra] cqlsh --request-timeout=120 -f cql/requetes_verification.cql
+
+ interactions_par_client
+-------------------------
+                  570375
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+
+ interactions_par_produit_jour
+-------------------------------
+                        570375
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+
+ event_ts                        | event_type       | product_id | order_id
+---------------------------------+------------------+------------+----------
+ 2026-11-02 10:06:18.000000+0000 |             view |     P00713 |     null
+ 2026-11-02 10:05:09.000000+0000 |             view |     P00042 |     null
+ 2026-11-02 10:04:10.000000+0000 |             view |     P02118 |     null
+ 2026-11-02 10:03:14.000000+0000 | remove_from_cart |     P07104 |     null
+ 2026-11-02 10:02:53.000000+0000 | remove_from_cart |     P08801 |     null
+ 2026-11-02 10:02:19.000000+0000 |      add_to_cart |     P04953 |     null
+ 2026-11-02 10:01:52.000000+0000 |             view |     P00042 |     null
+ 2026-11-02 10:01:31.000000+0000 |             view |     P01025 |     null
+ 2026-11-02 10:00:41.000000+0000 |             view |     P05805 |     null
+ 2026-11-02 10:00:18.000000+0000 |             view |     P00042 |     null
+
+(10 rows)
+
+ event_ts                        | event_type | user_id
+---------------------------------+------------+---------
+ 2026-11-02 10:00:03.000000+0000 |       view | U092878
+ 2026-11-02 10:00:03.000000+0000 |       view | U012097
+ 2026-11-02 10:00:06.000000+0000 |       view | U012097
+ 2026-11-02 10:00:09.000000+0000 |       view | U047046
+ 2026-11-02 10:00:14.000000+0000 |       view | U073930
+ 2026-11-02 10:00:16.000000+0000 |       view | U092878
+ 2026-11-02 10:00:18.000000+0000 |       view | U092878
+ 2026-11-02 10:00:20.000000+0000 |       view | U077120
+ 2026-11-02 10:00:24.000000+0000 |       view | U030753
+ 2026-11-02 10:00:29.000000+0000 |       view | U008475
+
+(10 rows)
+
+ lignes_partition_sans_seau
+----------------------------
+                      32215
+
+(1 rows)
+
+ lignes_seau_0
+---------------
+          1963
+
+(1 rows)
+
+ event_type       | nb
+------------------+-------
+         purchase |     2
+ remove_from_cart |     1
+             view | 32212
+
+(3 rows)
+Consistency level set to QUORUM.
+
+ count
+-------
+    18
+
+(1 rows)
+Consistency level set to ONE.
+
+### 2026-12-16 13:08:24
+> [pf-cassandra] nodetool flush ecommerce && nodetool tablestats ecommerce | grep -E 'Table:|Number of partitions|partition maximum bytes|partition mean bytes'
+		Table: compteurs_produit_jour
+		Number of partitions (estimate): 66616
+		Compacted partition maximum bytes: 258
+		Compacted partition mean bytes: 130
+		Table: interactions_par_client
+		Number of partitions (estimate): 51213
+		Compacted partition maximum bytes: 6866
+		Compacted partition mean bytes: 400
+		Table: interactions_par_produit_jour
+		Number of partitions (estimate): 66616
+		Compacted partition maximum bytes: 1358102
+		Compacted partition mean bytes: 286
+		Table: interactions_par_produit_jour_seau
+		Number of partitions (estimate): 250801
+		Compacted partition maximum bytes: 105778
+		Compacted partition mean bytes: 147

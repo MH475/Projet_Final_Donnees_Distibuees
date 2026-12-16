@@ -1,0 +1,91 @@
+== Physical Plan ==
+AdaptiveSparkPlan (15)
++- Project (14)
+   +- BroadcastHashJoin Inner BuildRight (13)
+      :- Project (8)
+      :  +- BroadcastHashJoin Inner BuildRight (7)
+      :     :- Filter (2)
+      :     :  +- Scan parquet  (1)
+      :     +- BroadcastExchange (6)
+      :        +- Project (5)
+      :           +- Filter (4)
+      :              +- Scan parquet  (3)
+      +- BroadcastExchange (12)
+         +- Project (11)
+            +- Filter (10)
+               +- Scan parquet  (9)
+
+
+(1) Scan parquet 
+Output [4]: [order_id#172, product_id#173, quantite#174, prix_unitaire#175]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse_skew/silver/lignes_commande]
+PushedFilters: [IsNotNull(order_id)]
+ReadSchema: struct<order_id:string,product_id:string,quantite:int,prix_unitaire:double>
+
+(2) Filter
+Input [4]: [order_id#172, product_id#173, quantite#174, prix_unitaire#175]
+Condition : isnotnull(order_id#172)
+
+(3) Scan parquet 
+Output [5]: [order_id#122, user_id#123, statut#125, date_commande#126, mois#131]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse_skew/silver/commandes]
+PushedFilters: [IsNotNull(statut), EqualTo(statut,payee), IsNotNull(order_id)]
+ReadSchema: struct<order_id:string,user_id:string,statut:string,date_commande:timestamp>
+
+(4) Filter
+Input [5]: [order_id#122, user_id#123, statut#125, date_commande#126, mois#131]
+Condition : ((isnotnull(statut#125) AND (statut#125 = payee)) AND isnotnull(order_id#122))
+
+(5) Project
+Output [3]: [order_id#122, user_id#123, date_commande#126]
+Input [5]: [order_id#122, user_id#123, statut#125, date_commande#126, mois#131]
+
+(6) BroadcastExchange
+Input [3]: [order_id#122, user_id#123, date_commande#126]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1149]
+
+(7) BroadcastHashJoin
+Left keys [1]: [order_id#172]
+Right keys [1]: [order_id#122]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [6]: [order_id#172, product_id#173, quantite#174, prix_unitaire#175, user_id#123, date_commande#126]
+Input [7]: [order_id#172, product_id#173, quantite#174, prix_unitaire#175, order_id#122, user_id#123, date_commande#126]
+
+(9) Scan parquet 
+Output [7]: [payment_id#210, order_id#211, statut#213, moyen#214, date_paiement#215, commande_valide#218, mois#220]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse_skew/silver/paiements]
+PushedFilters: [IsNotNull(statut), IsNotNull(commande_valide), EqualTo(statut,valide), EqualTo(commande_valide,true), IsNotNull(order_id)]
+ReadSchema: struct<payment_id:string,order_id:string,statut:string,moyen:string,date_paiement:timestamp,commande_valide:boolean>
+
+(10) Filter
+Input [7]: [payment_id#210, order_id#211, statut#213, moyen#214, date_paiement#215, commande_valide#218, mois#220]
+Condition : ((((isnotnull(statut#213) AND isnotnull(commande_valide#218)) AND (statut#213 = valide)) AND commande_valide#218) AND isnotnull(order_id#211))
+
+(11) Project
+Output [4]: [order_id#211, payment_id#210, moyen#214, date_paiement#215]
+Input [7]: [payment_id#210, order_id#211, statut#213, moyen#214, date_paiement#215, commande_valide#218, mois#220]
+
+(12) BroadcastExchange
+Input [4]: [order_id#211, payment_id#210, moyen#214, date_paiement#215]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1153]
+
+(13) BroadcastHashJoin
+Left keys [1]: [order_id#172]
+Right keys [1]: [order_id#211]
+Join type: Inner
+Join condition: None
+
+(14) Project
+Output [12]: [order_id#172, product_id#173, quantite#174, prix_unitaire#175, user_id#123, date_commande#126, payment_id#210, moyen#214, date_paiement#215, round((cast(quantite#174 as double) * prix_unitaire#175), 2) AS montant_ligne#2864, cast(date_commande#126 as date) AS date#2875, date_format(date_commande#126, yyyy-MM, Some(UTC)) AS mois#2887]
+Input [10]: [order_id#172, product_id#173, quantite#174, prix_unitaire#175, user_id#123, date_commande#126, order_id#211, payment_id#210, moyen#214, date_paiement#215]
+
+(15) AdaptiveSparkPlan
+Output [12]: [order_id#172, product_id#173, quantite#174, prix_unitaire#175, user_id#123, date_commande#126, payment_id#210, moyen#214, date_paiement#215, montant_ligne#2864, date#2875, mois#2887]
+Arguments: isFinalPlan=false
+

@@ -1,0 +1,88 @@
+{
+  "essais": [
+    {
+      "debut": "2026-12-16T11:44:13+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "chargement": {
+          "lakehouse": "data/lakehouse_skew",
+          "periode": [
+            "2026-11-01",
+            "2026-11-07"
+          ],
+          "interactions": 570375,
+          "tables": {
+            "interactions_par_client": {
+              "lignes": 570375,
+              "duree_s": 44.0,
+              "lignes_par_s": 12959
+            },
+            "interactions_par_produit_jour": {
+              "lignes": 570375,
+              "duree_s": 18.3,
+              "lignes_par_s": 31162
+            },
+            "interactions_par_produit_jour_seau": {
+              "lignes": 570375,
+              "duree_s": 17.1,
+              "lignes_par_s": 33328
+            },
+            "compteurs_produit_jour": {
+              "lignes": 135925,
+              "duree_s": 24.6,
+              "lignes_par_s": 5514
+            }
+          }
+        }
+      }
+    },
+    {
+      "debut": "2026-12-16T12:06:29+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "chargement": {
+          "lakehouse": "data/lakehouse_skew",
+          "periode": [
+            "2026-11-01",
+            "2026-11-07"
+          ],
+          "interactions": 570375,
+          "tables": {
+            "interactions_par_client": {
+              "lignes": 570375,
+              "duree_s": 29.2,
+              "lignes_par_s": 19565
+            },
+            "interactions_par_produit_jour": {
+              "lignes": 570375,
+              "duree_s": 14.6,
+              "lignes_par_s": 39015
+            },
+            "interactions_par_produit_jour_seau": {
+              "lignes": 570375,
+              "duree_s": 17.4,
+              "lignes_par_s": 32770
+            },
+            "compteurs_produit_jour": {
+              "lignes": 135925,
+              "duree_s": 17.8,
+              "lignes_par_s": 7616
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+
+### 2026-12-16 12:36:17
+> python -m benchmarks.bench_jointure --repetitions 3
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-3dfcb3d3-cde7-46bd-90e5-18114b03645f;1.0
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+==============================================================================
+ Benchmark jointure : 4 975 000 interactions x produits  3 répétitions
+==============================================================================
+  A_sort_merge   essai 1 :   8.54 s  shuffle    34.8 Mo  jointure SortMergeJoin  stages 10
+  A_sort_merge   essai 2 :   4.67 s  shuffle    34.8 Mo  jointure SortMergeJoin  stages 6
+  A_sort_merge   essai 3 :   3.34 s  shuffle    34.8 Mo  jointure SortMergeJoin  stages 6
+  B_broadcast    essai 1 :   2.77 s  shuffle     0.1 Mo  jointure BroadcastHashJoin  stages 5
+  B_broadcast    essai 2 :   1.51 s  shuffle     0.1 Mo  jointure BroadcastHashJoin  stages 5
+  B_broadcast    essai 3 :   1.78 s  shuffle     0.1 Mo  jointure BroadcastHashJoin  stages 5
+  C_aqe_defaut   essai 1 :   1.81 s  shuffle     0.1 Mo  jointure BroadcastHashJoin  stages 5
+  C_aqe_defaut   essai 2 :   1.26 s  shuffle     0.1 Mo  jointure BroadcastHashJoin  stages 5
+  C_aqe_defaut   essai 3 :   1.84 s  shuffle     0.1 Mo  jointure BroadcastHashJoin  stages 5
+==============================================================================
+ Bilan (médianes)
+==============================================================================
+variante        médiane (s)  shuffle (Mo)    gain  jointure
+A_sort_merge           4.67          34.8    1.0x  SortMergeJoin
+B_broadcast            1.78           0.1    2.6x  BroadcastHashJoin
+C_aqe_defaut           1.81           0.1    2.6x  BroadcastHashJoin
+Résultats identiques dans les trois variantes : True

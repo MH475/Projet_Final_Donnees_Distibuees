@@ -1,0 +1,35 @@
+// Projet final -- Malo Hery : diagramme des composants et des flux (dot -Tpng architecture.dot -o img/architecture.png)
+digraph G {
+  rankdir=LR; splines=true; nodesep=0.35; ranksep=0.55;
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#f2f2f2", color="#666666"];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#555555"];
+
+  subgraph cluster_src { label="Simulateur (graine 42)"; fontname="DejaVu Sans"; fontsize=10; style="rounded,dashed"; color="#999999";
+    gh [label="Mode historique\nCSV : clients, produits,\ninteractions, commandes,\nlignes, paiements"];
+    gf [label="Mode flux\nJSON + ts_envoi"];
+  }
+  subgraph cluster_oltp { label="Bases opérationnelles"; fontname="DejaVu Sans"; fontsize=10; style="rounded,dashed"; color="#999999";
+    cas [label="Cassandra 5.0\ninteractions\n1 nœud (RF 1) — AP", shape=cylinder, fillcolor="#e3f0fb"];
+    crdb [label="CockroachDB 26.2\ncommandes, paiements, stocks\n3 nœuds, RF 3, Raft — CP", shape=cylinder, fillcolor="#e3f0fb"];
+  }
+  kafka [label="Kafka 3.8 (KRaft)\nclicks : 6 part., clé user_id\norders, payments : 3 part.,\nclé order_id", fillcolor="#fdf1dc"];
+  subgraph cluster_lh { label="Lakehouse Delta Lake (versionné)"; fontname="DejaVu Sans"; fontsize=10; style="rounded"; color="#4a7a4a";
+    b [label="Bronze\nbrut rejouable\n+ _ingestion_ts, _lot,\noffsets Kafka", fillcolor="#f3e6d4"];
+    s [label="Silver\ntypé, dédupliqué,\nvalidé + quarantaine", fillcolor="#e6e6e6"];
+    g [label="Gold\nétoile (faits, dimensions)\nKPI, fenêtres temps réel", fillcolor="#fff3c4"];
+  }
+  ss [label="Spark Structured\nStreaming\nwatermark, dédup,\ncheckpoints", fillcolor="#e8f4e8"];
+  feast [label="Feast (bonus)\nhors ligne : Parquet\nen ligne : SQLite", fillcolor="#efe6f7"];
+  bi [label="Restitution\nSQL, tableaux", fillcolor="#efe6f7"];
+
+  gh -> b [label="exports batch"];
+  gf -> kafka [label="producteur\nacks=all"];
+  kafka -> ss [label="consommation\ndirecte"];
+  ss -> b [label="messages bruts"];
+  ss -> g [label="fenêtres 1 min / 5 min"];
+  b -> s [label="Spark batch\ntypage, dédup, qualité", color="#2e7d32", fontcolor="#2e7d32"];
+  s -> g [label="Spark batch\nétoile, KPI", color="#2e7d32", fontcolor="#2e7d32"];
+  s -> cas [style=dashed, label="chargement"];
+  s -> crdb [style=dashed, label="chargement\n(contraintes)"];
+  g -> bi; s -> feast [label="features\n(Spark)"];
+}

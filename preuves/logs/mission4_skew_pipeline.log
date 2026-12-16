@@ -1,0 +1,157 @@
+
+### 2026-12-16 10:52:37
+> test -f data/brut/e1_skew/_resume.json || python generateur/generer_donnees_projet.py --echelle 1 --skew 0.4 --sortie data/brut/e1_skew
+{
+  "graine": 42,
+  "echelle": 1.0,
+  "skew": 0.4,
+  "tardifs": 0.02,
+  "doublons": 0.01,
+  "invalides": 0.005,
+  "periode": [
+    "2026-10-01",
+    "2026-11-30"
+  ],
+  "lignes": {
+    "clients": 100000,
+    "produits": 10000,
+    "interactions": 5050000,
+    "commandes": 505000,
+    "lignes_commande": 875130,
+    "paiements": 505000
+  },
+  "injectes": {
+    "doublons": {
+      "interactions": 50000,
+      "commandes": 5000,
+      "paiements": 5000
+    },
+    "invalides": {
+      "interactions": 25000,
+      "commandes": 2500,
+      "paiements": 2500
+    },
+    "tardifs_interactions": 99894
+  },
+  "produit_chaud": "P00042",
+  "duree_generation_s": 48.7
+}
+
+### 2026-12-16 10:53:28
+> PROJET_LAKEHOUSE=data/lakehouse_skew python -m src.batch.bronze --source data/brut/e1_skew && PROJET_LAKEHOUSE=data/lakehouse_skew python -m src.batch.silver --source data/brut/e1_skew && PROJET_LAKEHOUSE=data/lakehouse_skew python -m src.batch.gold
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-3bbe1dc8-b86a-4a77-954c-86c0dac15a66;1.0
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+==============================================================================
+ Bronze : ingestion brute de data/brut/e1_skew (échelle 1.0, lot 20261216T095330Z, format delta)
+==============================================================================
+  clients             100 000 lignes (générateur : 100 000)   13.5 s
+  produits             10 000 lignes (générateur : 10 000)    2.4 s
+  commandes           505 000 lignes (générateur : 505 000)    3.4 s
+  lignes_commande     875 130 lignes (générateur : 875 130)    3.1 s
+  paiements           505 000 lignes (générateur : 505 000)    2.7 s
+  interactions      5 050 000 lignes (générateur : 5 050 000)   16.5 s
+Bronze terminé en 41.6 s
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-bbfea4a9-7c3a-4597-84ca-96f8e911b65a;1.0
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+==============================================================================
+ Silver : typage, déduplication, qualité (échelle 1.0)
+==============================================================================
+commandes: bronze 505000  doublons retirés 5000 (injectés 5000)  rejetés 2500 (injectés 2500)  -> silver 497500
+        1279  montant négatif ou manquant
+        1221  client manquant
+     montant_incoherent : 0
+paiements: bronze 505000  doublons retirés 5000 (injectés 5000)  rejetés 2500 (injectés 2500)  -> silver 497500
+        1293  commande inconnue
+        1207  montant négatif ou manquant
+     rattaches_a_une_commande_en_quarantaine : 2493
+interactions: bronze 5050000  doublons retirés 50000 (injectés 50000)  rejetés 25000 (injectés 25000)  -> silver 4975000
+        6338  type d'événement inconnu
+        6287  client manquant
+        6199  date impossible
+        6176  produit inconnu
+     tardifs_marques : 99383 (injectés 99894)
+Silver terminé en 101.1 s
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-85c0352f-5d4f-4bcb-ba02-7882e9df6956;1.0
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+==============================================================================
+ Gold : dimensions, faits et indicateurs
+==============================================================================
+==============================================================================
+ Contrôle du chiffre d'affaires
+==============================================================================
+  ca_gold_lignes                                67 262 192.63
+  ca_gold_commandes                             67 262 192.63
+  ca_naif_bronze_paiements_valides              68 473 698.35
+  paiements_valides_bronze                            434 532
+  paiements_valides_distincts                         430 223
+  ecart_naif_moins_gold                          1 211 505.72
+==============================================================================
+ Aperçu des indicateurs
+==============================================================================
++----------+----------------+------------+----------+------------+
+|      date|chiffre_affaires|nb_commandes|nb_clients|panier_moyen|
++----------+----------------+------------+----------+------------+
+|2026-10-01|      1118196.52|        7012|      6512|      159.47|
+|2026-10-02|      1073462.63|        6952|      6428|      154.41|
+|2026-10-03|      1134793.57|        7064|      6540|      160.64|
+|2026-10-04|      1079452.46|        6942|      6420|       155.5|
+|2026-10-05|      1088987.07|        6823|      6318|      159.61|
++----------+----------------+------------+----------+------------+
+only showing top 5 rows
++----------+---------+-----+-------+-------------+----------------+---------+---------------+----------------+---------------+----------------+----+
+|product_id|categorie| prix|   vues|ajouts_panier|evenements_achat|commandes|quantite_vendue|chiffre_affaires|taux_conversion|score_popularite|rang|
++----------+---------+-----+-------+-------------+----------------+---------+---------------+----------------+---------------+----------------+----+
+|    P00042|    sport|49.61|1990274|           63|              70|       92|            146|         7243.06|            0.0|         1992429|   1|
+|    P03626|   beaute|32.68|  19283|         4965|            5127|     7663|          12377|       404480.36|         0.3974|          197368|   2|
+|    P01534|   livres|16.34|  12565|         3418|            3492|     5224|           8404|       137321.36|         0.4158|          134135|   3|
+|    P09034|   beaute|56.35|   9923|         2640|            2644|     4004|           6404|        360865.4|         0.4035|          103203|   4|
+|    P01858|   beaute|16.85|   8199|         2204|            2323|     3375|           5383|        90703.55|         0.4116|           86719|   5|
++----------+---------+-----+-------+-------------+----------------+---------+---------------+----------------+---------------+----------------+----+
+only showing top 5 rows
++-------+------------+----------------+------------+
+|   mois|   categorie|chiffre_affaires|nb_commandes|
++-------+------------+----------------+------------+
+|2026-10|electronique|   1.430402702E7|       42998|
+|2026-10|      maison|      4845838.68|       41652|
+|2026-10|       sport|       3854680.8|       37854|
+|2026-10|        mode|      3430572.94|       40186|
+|2026-10|      jouets|      2715808.21|       47004|
+|2026-10|      beaute|      2583777.76|       53094|
+|2026-10|      livres|      1583456.36|       46958|
+|2026-10|alimentation|       963021.47|       42022|
++-------+------------+----------------+------------+
+only showing top 8 rows
+Gold terminé en 66.2 s

@@ -1,0 +1,24 @@
+
+### 2026-12-16 12:38:10
+> python -m benchmarks.bench_skew --repetitions 3
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-41ab6315-fc0d-4acc-a51e-c00baa46835e;1.0
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+normal : 4 975 000 interactions  produit le plus fréquent P03626 = 51 238 (1.0 %)
+skew   : 4 975 000 interactions  produit le plus fréquent P00042 = 1 990 417 (40.0 %)
+  1_equilibre_smj   médiane   3.57 s | stage de jointure : 24 tasks, durée médiane 0.45 s / max 0.55 s, lignes médiane 204742 / max 246225
+  2_skew_smj        médiane   4.04 s | stage de jointure : 24 tasks, durée médiane 0.29 s / max 1.24 s, lignes médiane 123103 / max 2128777
+  3_skew_salage     médiane   3.12 s | stage de jointure : 24 tasks, durée médiane 0.55 s / max 1.14 s, lignes médiane 194935 / max 502774
+  4_skew_aqe        médiane   3.03 s | stage de jointure : 24 tasks, durée médiane 0.26 s / max 1.2 s, lignes médiane 123103 / max 2128777
+  5_skew_broadcast  médiane   1.18 s | stage de jointure : 24 tasks, durée médiane 0.01 s / max 0.01 s, lignes médiane 34 / max 136
+Résultats identiques entre les variantes sur données skew : True

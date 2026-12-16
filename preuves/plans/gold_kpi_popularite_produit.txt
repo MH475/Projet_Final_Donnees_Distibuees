@@ -1,0 +1,178 @@
+== Physical Plan ==
+AdaptiveSparkPlan (29)
++- Window (28)
+   +- Sort (27)
+      +- Exchange (26)
+         +- Project (25)
+            +- Project (24)
+               +- BroadcastHashJoin LeftOuter BuildRight (23)
+                  :- Project (12)
+                  :  +- SortMergeJoin LeftOuter (11)
+                  :     :- Sort (3)
+                  :     :  +- Exchange (2)
+                  :     :     +- Scan parquet  (1)
+                  :     +- Sort (10)
+                  :        +- HashAggregate (9)
+                  :           +- Exchange (8)
+                  :              +- HashAggregate (7)
+                  :                 +- Project (6)
+                  :                    +- Filter (5)
+                  :                       +- Scan parquet  (4)
+                  +- BroadcastExchange (22)
+                     +- HashAggregate (21)
+                        +- Exchange (20)
+                           +- HashAggregate (19)
+                              +- HashAggregate (18)
+                                 +- Exchange (17)
+                                    +- HashAggregate (16)
+                                       +- Project (15)
+                                          +- Filter (14)
+                                             +- Scan parquet  (13)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#86, categorie#87, prix#88]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse_skew/silver/produits]
+ReadSchema: struct<product_id:string,categorie:string,prix:double>
+
+(2) Exchange
+Input [3]: [product_id#86, categorie#87, prix#88]
+Arguments: hashpartitioning(product_id#86, 24), ENSURE_REQUIREMENTS, [plan_id=2714]
+
+(3) Sort
+Input [3]: [product_id#86, categorie#87, prix#88]
+Arguments: [product_id#86 ASC NULLS FIRST], false, 0
+
+(4) Scan parquet 
+Output [3]: [product_id#263, event_type#266, date_evenement#274]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse_skew/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(5) Filter
+Input [3]: [product_id#263, event_type#266, date_evenement#274]
+Condition : isnotnull(product_id#263)
+
+(6) Project
+Output [2]: [product_id#263, event_type#266]
+Input [3]: [product_id#263, event_type#266, date_evenement#274]
+
+(7) HashAggregate
+Input [2]: [product_id#263, event_type#266]
+Keys [1]: [product_id#263]
+Functions [3]: [partial_sum(cast((event_type#266 = view) as int)), partial_sum(cast((event_type#266 = add_to_cart) as int)), partial_sum(cast((event_type#266 = purchase) as int))]
+Aggregate Attributes [3]: [sum#8205L, sum#8206L, sum#8207L]
+Results [4]: [product_id#263, sum#8208L, sum#8209L, sum#8210L]
+
+(8) Exchange
+Input [4]: [product_id#263, sum#8208L, sum#8209L, sum#8210L]
+Arguments: hashpartitioning(product_id#263, 24), ENSURE_REQUIREMENTS, [plan_id=2710]
+
+(9) HashAggregate
+Input [4]: [product_id#263, sum#8208L, sum#8209L, sum#8210L]
+Keys [1]: [product_id#263]
+Functions [3]: [sum(cast((event_type#266 = view) as int)), sum(cast((event_type#266 = add_to_cart) as int)), sum(cast((event_type#266 = purchase) as int))]
+Aggregate Attributes [3]: [sum(cast((event_type#266 = view) as int))#7505L, sum(cast((event_type#266 = add_to_cart) as int))#7507L, sum(cast((event_type#266 = purchase) as int))#7509L]
+Results [4]: [product_id#263, sum(cast((event_type#266 = view) as int))#7505L AS vues#7506L, sum(cast((event_type#266 = add_to_cart) as int))#7507L AS ajouts_panier#7508L, sum(cast((event_type#266 = purchase) as int))#7509L AS evenements_achat#7510L]
+
+(10) Sort
+Input [4]: [product_id#263, vues#7506L, ajouts_panier#7508L, evenements_achat#7510L]
+Arguments: [product_id#263 ASC NULLS FIRST], false, 0
+
+(11) SortMergeJoin
+Left keys [1]: [product_id#86]
+Right keys [1]: [product_id#263]
+Join type: LeftOuter
+Join condition: None
+
+(12) Project
+Output [6]: [product_id#86, categorie#87, prix#88, vues#7506L, ajouts_panier#7508L, evenements_achat#7510L]
+Input [7]: [product_id#86, categorie#87, prix#88, product_id#263, vues#7506L, ajouts_panier#7508L, evenements_achat#7510L]
+
+(13) Scan parquet 
+Output [5]: [order_id#4789, product_id#4790, quantite#4791, montant_ligne#4798, mois#4800]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse_skew/gold/fait_ventes]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<order_id:string,product_id:string,quantite:int,montant_ligne:double>
+
+(14) Filter
+Input [5]: [order_id#4789, product_id#4790, quantite#4791, montant_ligne#4798, mois#4800]
+Condition : isnotnull(product_id#4790)
+
+(15) Project
+Output [4]: [order_id#4789, product_id#4790, quantite#4791, montant_ligne#4798]
+Input [5]: [order_id#4789, product_id#4790, quantite#4791, montant_ligne#4798, mois#4800]
+
+(16) HashAggregate
+Input [4]: [order_id#4789, product_id#4790, quantite#4791, montant_ligne#4798]
+Keys [2]: [product_id#4790, order_id#4789]
+Functions [2]: [partial_sum(quantite#4791), partial_sum(montant_ligne#4798)]
+Aggregate Attributes [2]: [sum(quantite#4791)#7528L, sum(montant_ligne#4798)#7530]
+Results [4]: [product_id#4790, order_id#4789, sum#8212L, sum#8214]
+
+(17) Exchange
+Input [4]: [product_id#4790, order_id#4789, sum#8212L, sum#8214]
+Arguments: hashpartitioning(product_id#4790, order_id#4789, 24), ENSURE_REQUIREMENTS, [plan_id=2719]
+
+(18) HashAggregate
+Input [4]: [product_id#4790, order_id#4789, sum#8212L, sum#8214]
+Keys [2]: [product_id#4790, order_id#4789]
+Functions [2]: [merge_sum(quantite#4791), merge_sum(montant_ligne#4798)]
+Aggregate Attributes [2]: [sum(quantite#4791)#7528L, sum(montant_ligne#4798)#7530]
+Results [4]: [product_id#4790, order_id#4789, sum#8212L, sum#8214]
+
+(19) HashAggregate
+Input [4]: [product_id#4790, order_id#4789, sum#8212L, sum#8214]
+Keys [1]: [product_id#4790]
+Functions [3]: [merge_sum(quantite#4791), merge_sum(montant_ligne#4798), partial_count(distinct order_id#4789)]
+Aggregate Attributes [3]: [sum(quantite#4791)#7528L, sum(montant_ligne#4798)#7530, count(order_id#4789)#7532L]
+Results [4]: [product_id#4790, sum#8212L, sum#8214, count#8217L]
+
+(20) Exchange
+Input [4]: [product_id#4790, sum#8212L, sum#8214, count#8217L]
+Arguments: hashpartitioning(product_id#4790, 24), ENSURE_REQUIREMENTS, [plan_id=2723]
+
+(21) HashAggregate
+Input [4]: [product_id#4790, sum#8212L, sum#8214, count#8217L]
+Keys [1]: [product_id#4790]
+Functions [3]: [sum(quantite#4791), sum(montant_ligne#4798), count(distinct order_id#4789)]
+Aggregate Attributes [3]: [sum(quantite#4791)#7528L, sum(montant_ligne#4798)#7530, count(order_id#4789)#7532L]
+Results [4]: [product_id#4790, count(order_id#4789)#7532L AS commandes#7527L, sum(quantite#4791)#7528L AS quantite_vendue#7529L, round(sum(montant_ligne#4798)#7530, 2) AS chiffre_affaires#7531]
+
+(22) BroadcastExchange
+Input [4]: [product_id#4790, commandes#7527L, quantite_vendue#7529L, chiffre_affaires#7531]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2726]
+
+(23) BroadcastHashJoin
+Left keys [1]: [product_id#86]
+Right keys [1]: [product_id#4790]
+Join type: LeftOuter
+Join condition: None
+
+(24) Project
+Output [9]: [product_id#86, categorie#87, coalesce(nanvl(prix#88, null), 0.0) AS prix#7564, coalesce(vues#7506L, 0) AS vues#7565L, coalesce(ajouts_panier#7508L, 0) AS ajouts_panier#7566L, coalesce(evenements_achat#7510L, 0) AS evenements_achat#7567L, coalesce(commandes#7527L, 0) AS commandes#7568L, coalesce(quantite_vendue#7529L, 0) AS quantite_vendue#7569L, coalesce(nanvl(chiffre_affaires#7531, null), 0.0) AS chiffre_affaires#7570]
+Input [10]: [product_id#86, categorie#87, prix#88, vues#7506L, ajouts_panier#7508L, evenements_achat#7510L, product_id#4790, commandes#7527L, quantite_vendue#7529L, chiffre_affaires#7531]
+
+(25) Project
+Output [11]: [product_id#86, categorie#87, prix#7564, vues#7565L, ajouts_panier#7566L, evenements_achat#7567L, commandes#7568L, quantite_vendue#7569L, chiffre_affaires#7570, round((cast(commandes#7568L as double) / cast(greatest(vues#7565L, 1) as double)), 4) AS taux_conversion#7580, ((vues#7565L + (ajouts_panier#7566L * 5)) + (commandes#7568L * 20)) AS score_popularite#7591L]
+Input [9]: [product_id#86, categorie#87, prix#7564, vues#7565L, ajouts_panier#7566L, evenements_achat#7567L, commandes#7568L, quantite_vendue#7569L, chiffre_affaires#7570]
+
+(26) Exchange
+Input [11]: [product_id#86, categorie#87, prix#7564, vues#7565L, ajouts_panier#7566L, evenements_achat#7567L, commandes#7568L, quantite_vendue#7569L, chiffre_affaires#7570, taux_conversion#7580, score_popularite#7591L]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=2731]
+
+(27) Sort
+Input [11]: [product_id#86, categorie#87, prix#7564, vues#7565L, ajouts_panier#7566L, evenements_achat#7567L, commandes#7568L, quantite_vendue#7569L, chiffre_affaires#7570, taux_conversion#7580, score_popularite#7591L]
+Arguments: [score_popularite#7591L DESC NULLS LAST, product_id#86 ASC NULLS FIRST], false, 0
+
+(28) Window
+Input [11]: [product_id#86, categorie#87, prix#7564, vues#7565L, ajouts_panier#7566L, evenements_achat#7567L, commandes#7568L, quantite_vendue#7569L, chiffre_affaires#7570, taux_conversion#7580, score_popularite#7591L]
+Arguments: [row_number() windowspecdefinition(score_popularite#7591L DESC NULLS LAST, product_id#86 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rang#7604], [score_popularite#7591L DESC NULLS LAST, product_id#86 ASC NULLS FIRST]
+
+(29) AdaptiveSparkPlan
+Output [12]: [product_id#86, categorie#87, prix#7564, vues#7565L, ajouts_panier#7566L, evenements_achat#7567L, commandes#7568L, quantite_vendue#7569L, chiffre_affaires#7570, taux_conversion#7580, score_popularite#7591L, rang#7604]
+Arguments: isFinalPlan=false
+

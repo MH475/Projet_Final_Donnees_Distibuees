@@ -1,0 +1,19 @@
+# Données générées, lakehouse, checkpoints : sous data/ (volume Docker), jamais versionnés
+data/
+# Données générables : jamais versionnées (voir generateur/README_kit.md)
+donnees_brutes/
+donnees_*/
+flux/
+lakehouse/
+checkpoints/
+*.parquet
+spark-warehouse/
+metastore_db/
+derby.log
+__pycache__/
+.ipynb_checkpoints/
+src/feast/depot/data/
+.env
+# Ajouts du complément de kit (gitignore_conseille.txt) : variables Feast et registre régénérés
+features/
+depot_feast/data/

@@ -1,0 +1,200 @@
+{
+  "essais": [
+    {
+      "debut": "2026-12-16T09:39:16+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "source": {
+          "dossier": "data/brut/e01",
+          "echelle": 0.1,
+          "skew": 0.0,
+          "lot": "20261216T093916Z"
+        },
+        "clients": {
+          "lignes": 10000,
+          "attendu": 10000,
+          "duree_s": 18.22
+        },
+        "produits": {
+          "lignes": 1000,
+          "attendu": 1000,
+          "duree_s": 3.28
+        },
+        "commandes": {
+          "lignes": 50500,
+          "attendu": 50500,
+          "duree_s": 6.71
+        },
+        "lignes_commande": {
+          "lignes": 87598,
+          "attendu": 87598,
+          "duree_s": 2.02
+        },
+        "paiements": {
+          "lignes": 50500,
+          "attendu": 50500,
+          "duree_s": 1.82
+        },
+        "interactions": {
+          "lignes": 505000,
+          "attendu": 505000,
+          "duree_s": 4.55
+        },
+        "duree_totale_s": 36.64
+      }
+    },
+    {
+      "debut": "2026-12-16T09:42:49+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "source": {
+          "dossier": "data/brut/e05",
+          "echelle": 0.5,
+          "skew": 0.0,
+          "lot": "20261216T094249Z"
+        },
+        "clients": {
+          "lignes": 50000,
+          "attendu": 50000,
+          "duree_s": 13.49
+        },
+        "produits": {
+          "lignes": 5000,
+          "attendu": 5000,
+          "duree_s": 2.96
+        },
+        "commandes": {
+          "lignes": 252500,
+          "attendu": 252500,
+          "duree_s": 2.88
+        },
+        "lignes_commande": {
+          "lignes": 436945,
+          "attendu": 436945,
+          "duree_s": 2.68
+        },
+        "paiements": {
+          "lignes": 252500,
+          "attendu": 252500,
+          "duree_s": 2.21
+        },
+        "interactions": {
+          "lignes": 2525000,
+          "attendu": 2525000,
+          "duree_s": 11.18
+        },
+        "duree_totale_s": 35.45
+      }
+    },
+    {
+      "debut": "2026-12-16T09:47:11+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "source": {
+          "dossier": "data/brut/e10",
+          "echelle": 1.0,
+          "skew": 0.0,
+          "lot": "20261216T094711Z"
+        },
+        "clients": {
+          "lignes": 100000,
+          "attendu": 100000,
+          "duree_s": 14.58
+        },
+        "produits": {
+          "lignes": 10000,
+          "attendu": 10000,
+          "duree_s": 2.64
+        },
+        "commandes": {
+          "lignes": 505000,
+          "attendu": 505000,
+          "duree_s": 3.79
+        },
+        "lignes_commande": {
+          "lignes": 875130,
+          "attendu": 875130,
+          "duree_s": 3.18
+        },
+        "paiements": {
+          "lignes": 505000,
+          "attendu": 505000,
+          "duree_s": 2.77
+        },
+        "interactions": {
+          "lignes": 5050000,
+          "attendu": 5050000,
+          "duree_s": 15.34
+        },
+        "duree_totale_s": 42.35
+      }
+    },
+    {
+      "debut": "2026-12-16T09:53:30+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "source": {
+          "dossier": "data/brut/e1_skew",
+          "echelle": 1.0,
+          "skew": 0.4,
+          "lot": "20261216T095330Z"
+        },
+        "clients": {
+          "lignes": 100000,
+          "attendu": 100000,
+          "duree_s": 13.46
+        },
+        "produits": {
+          "lignes": 10000,
+          "attendu": 10000,
+          "duree_s": 2.39
+        },
+        "commandes": {
+          "lignes": 505000,
+          "attendu": 505000,
+          "duree_s": 3.4
+        },
+        "lignes_commande": {
+          "lignes": 875130,
+          "attendu": 875130,
+          "duree_s": 3.1
+        },
+        "paiements": {
+          "lignes": 505000,
+          "attendu": 505000,
+          "duree_s": 2.65
+        },
+        "interactions": {
+          "lignes": 5050000,
+          "attendu": 5050000,
+          "duree_s": 16.49
+        },
+        "duree_totale_s": 41.54
+      }
+    }
+  ]
+}

@@ -1,0 +1,417 @@
+{
+  "essais": [
+    {
+      "debut": "2026-12-16T09:41:25+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "controle_ca": {
+          "ca_gold_lignes": 6642661.26,
+          "ca_gold_commandes": 6642661.26,
+          "ca_naif_bronze_paiements_valides": 6761893.39,
+          "paiements_valides_bronze": 43479,
+          "paiements_valides_distincts": 43050,
+          "ecart_naif_moins_gold": 119232.13
+        },
+        "spark_ui": {
+          "fait_ventes": {
+            "duree_s": 6.68,
+            "stages": 10,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              1,
+              50,
+              6,
+              2,
+              1,
+              1
+            ],
+            "shuffle_ecrit_octets": 7533,
+            "jointures": [
+              "BroadcastHashJoin",
+              "BroadcastHashJoin"
+            ],
+            "exchanges": 3
+          },
+          "kpi_ventes_jour": {
+            "duree_s": 2.84,
+            "stages": 10,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              2,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "shuffle_ecrit_octets": 768903,
+            "jointures": [],
+            "exchanges": 5
+          },
+          "fait_interactions_jour": {
+            "duree_s": 4.21,
+            "stages": 7,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              23,
+              3,
+              1
+            ],
+            "shuffle_ecrit_octets": 4131361,
+            "jointures": [],
+            "exchanges": 3
+          },
+          "kpi_popularite_produit": {
+            "duree_s": 3.54,
+            "stages": 11,
+            "tasks_par_stage": [
+              50,
+              50,
+              50,
+              23,
+              2,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "shuffle_ecrit_octets": 1962037,
+            "jointures": [
+              "BroadcastHashJoin",
+              "BroadcastHashJoin"
+            ],
+            "exchanges": 4
+          }
+        },
+        "duree_totale_s": 57.45
+      }
+    },
+    {
+      "debut": "2026-12-16T09:45:04+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "controle_ca": {
+          "ca_gold_lignes": 36205298.95,
+          "ca_gold_commandes": 36205298.95,
+          "ca_naif_bronze_paiements_valides": 36820282.77,
+          "paiements_valides_bronze": 216784,
+          "paiements_valides_distincts": 214636,
+          "ecart_naif_moins_gold": 614983.82
+        },
+        "spark_ui": {
+          "fait_ventes": {
+            "duree_s": 7.84,
+            "stages": 10,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              1,
+              50,
+              8,
+              11,
+              3,
+              1
+            ],
+            "shuffle_ecrit_octets": 23025,
+            "jointures": [
+              "BroadcastHashJoin",
+              "BroadcastHashJoin"
+            ],
+            "exchanges": 3
+          },
+          "kpi_ventes_jour": {
+            "duree_s": 2.97,
+            "stages": 10,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              5,
+              3,
+              1,
+              1,
+              1,
+              1
+            ],
+            "shuffle_ecrit_octets": 3612345,
+            "jointures": [],
+            "exchanges": 5
+          },
+          "fait_interactions_jour": {
+            "duree_s": 7.77,
+            "stages": 7,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              37,
+              12,
+              1
+            ],
+            "shuffle_ecrit_octets": 20841550,
+            "jointures": [],
+            "exchanges": 3
+          },
+          "kpi_popularite_produit": {
+            "duree_s": 4.31,
+            "stages": 12,
+            "tasks_par_stage": [
+              50,
+              50,
+              50,
+              1,
+              37,
+              5,
+              2,
+              6,
+              1,
+              1,
+              1,
+              1
+            ],
+            "shuffle_ecrit_octets": 11417639,
+            "jointures": [
+              "BroadcastHashJoin",
+              "BroadcastHashJoin"
+            ],
+            "exchanges": 5
+          }
+        },
+        "duree_totale_s": 63.56
+      }
+    },
+    {
+      "debut": "2026-12-16T09:49:54+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "controle_ca": {
+          "ca_gold_lignes": 67254424.94,
+          "ca_gold_commandes": 67254424.94,
+          "ca_naif_bronze_paiements_valides": 68440492.93,
+          "paiements_valides_bronze": 434496,
+          "paiements_valides_distincts": 430223,
+          "ecart_naif_moins_gold": 1186067.99
+        },
+        "spark_ui": {
+          "fait_ventes": {
+            "duree_s": 9.5,
+            "stages": 10,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              1,
+              50,
+              11,
+              11,
+              6,
+              1
+            ],
+            "shuffle_ecrit_octets": 39636,
+            "jointures": [
+              "BroadcastHashJoin",
+              "BroadcastHashJoin"
+            ],
+            "exchanges": 3
+          },
+          "kpi_ventes_jour": {
+            "duree_s": 3.35,
+            "stages": 10,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              11,
+              6,
+              1,
+              1,
+              1,
+              1
+            ],
+            "shuffle_ecrit_octets": 7086761,
+            "jointures": [],
+            "exchanges": 5
+          },
+          "fait_interactions_jour": {
+            "duree_s": 8.07,
+            "stages": 7,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              36,
+              17,
+              1
+            ],
+            "shuffle_ecrit_octets": 39172120,
+            "jointures": [],
+            "exchanges": 3
+          },
+          "kpi_popularite_produit": {
+            "duree_s": 5.27,
+            "stages": 11,
+            "tasks_par_stage": [
+              50,
+              50,
+              50,
+              1,
+              36,
+              11,
+              12,
+              2,
+              4,
+              1,
+              1
+            ],
+            "shuffle_ecrit_octets": 23631687,
+            "jointures": [
+              "SortMergeJoin",
+              "BroadcastHashJoin"
+            ],
+            "exchanges": 5
+          }
+        },
+        "duree_totale_s": 67.93
+      }
+    },
+    {
+      "debut": "2026-12-16T09:56:11+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "controle_ca": {
+          "ca_gold_lignes": 67262192.63,
+          "ca_gold_commandes": 67262192.63,
+          "ca_naif_bronze_paiements_valides": 68473698.35,
+          "paiements_valides_bronze": 434532,
+          "paiements_valides_distincts": 430223,
+          "ecart_naif_moins_gold": 1211505.72
+        },
+        "spark_ui": {
+          "fait_ventes": {
+            "duree_s": 7.69,
+            "stages": 10,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              1,
+              50,
+              11,
+              11,
+              6,
+              1
+            ],
+            "shuffle_ecrit_octets": 39560,
+            "jointures": [
+              "BroadcastHashJoin",
+              "BroadcastHashJoin"
+            ],
+            "exchanges": 3
+          },
+          "kpi_ventes_jour": {
+            "duree_s": 3.5,
+            "stages": 10,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              11,
+              6,
+              1,
+              1,
+              1,
+              1
+            ],
+            "shuffle_ecrit_octets": 7086346,
+            "jointures": [],
+            "exchanges": 5
+          },
+          "fait_interactions_jour": {
+            "duree_s": 8.37,
+            "stages": 7,
+            "tasks_par_stage": [
+              1,
+              50,
+              1,
+              50,
+              34,
+              18,
+              1
+            ],
+            "shuffle_ecrit_octets": 28025535,
+            "jointures": [],
+            "exchanges": 3
+          },
+          "kpi_popularite_produit": {
+            "duree_s": 4.81,
+            "stages": 11,
+            "tasks_par_stage": [
+              50,
+              50,
+              50,
+              1,
+              34,
+              11,
+              12,
+              2,
+              4,
+              1,
+              1
+            ],
+            "shuffle_ecrit_octets": 23264810,
+            "jointures": [
+              "SortMergeJoin",
+              "BroadcastHashJoin"
+            ],
+            "exchanges": 5
+          }
+        },
+        "duree_totale_s": 66.21
+      }
+    }
+  ]
+}

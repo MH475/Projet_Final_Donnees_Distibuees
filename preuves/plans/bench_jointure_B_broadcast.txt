@@ -1,0 +1,80 @@
+== Physical Plan ==
+* HashAggregate (13)
++- Exchange (12)
+   +- * HashAggregate (11)
+      +- * Project (10)
+         +- * BroadcastHashJoin Inner BuildRight (9)
+            :- * Project (4)
+            :  +- * Filter (3)
+            :     +- * ColumnarToRow (2)
+            :        +- Scan parquet  (1)
+            +- BroadcastExchange (8)
+               +- * Filter (7)
+                  +- * ColumnarToRow (6)
+                     +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#2519, event_type#2522, date_evenement#2530]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [3]: [product_id#2519, event_type#2522, date_evenement#2530]
+
+(3) Filter [codegen id : 2]
+Input [3]: [product_id#2519, event_type#2522, date_evenement#2530]
+Condition : isnotnull(product_id#2519)
+
+(4) Project [codegen id : 2]
+Output [2]: [product_id#2519, event_type#2522]
+Input [3]: [product_id#2519, event_type#2522, date_evenement#2530]
+
+(5) Scan parquet 
+Output [2]: [product_id#2553, categorie#2554]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/home/jovyan/work/data/lakehouse/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [2]: [product_id#2553, categorie#2554]
+
+(7) Filter [codegen id : 1]
+Input [2]: [product_id#2553, categorie#2554]
+Condition : isnotnull(product_id#2553)
+
+(8) BroadcastExchange
+Input [2]: [product_id#2553, categorie#2554]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1054]
+
+(9) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [product_id#2519]
+Right keys [1]: [product_id#2553]
+Join type: Inner
+Join condition: None
+
+(10) Project [codegen id : 2]
+Output [2]: [event_type#2522, categorie#2554]
+Input [4]: [product_id#2519, event_type#2522, product_id#2553, categorie#2554]
+
+(11) HashAggregate [codegen id : 2]
+Input [2]: [event_type#2522, categorie#2554]
+Keys [2]: [categorie#2554, event_type#2522]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#2727L]
+Results [3]: [categorie#2554, event_type#2522, count#2728L]
+
+(12) Exchange
+Input [3]: [categorie#2554, event_type#2522, count#2728L]
+Arguments: hashpartitioning(categorie#2554, event_type#2522, 24), ENSURE_REQUIREMENTS, [plan_id=1060]
+
+(13) HashAggregate [codegen id : 3]
+Input [3]: [categorie#2554, event_type#2522, count#2728L]
+Keys [2]: [categorie#2554, event_type#2522]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#2568L]
+Results [3]: [categorie#2554, event_type#2522, count(1)#2568L AS nb#2569L]
+

@@ -1,0 +1,248 @@
+{
+  "essais": [
+    {
+      "debut": "2026-12-16T09:40:02+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "echelle": 0.1,
+        "rapport_qualite": {
+          "commandes": {
+            "bronze": 50500,
+            "doublons_retires": 500,
+            "rejets": {
+              "client manquant": 125,
+              "montant négatif ou manquant": 125
+            },
+            "silver": 49750,
+            "montant_incoherent": 0,
+            "injectes": {
+              "doublons": 500,
+              "invalides": 250
+            }
+          },
+          "paiements": {
+            "bronze": 50500,
+            "doublons_retires": 500,
+            "rejets": {
+              "commande inconnue": 133,
+              "montant négatif ou manquant": 117
+            },
+            "silver": 49750,
+            "rattaches_a_une_commande_en_quarantaine": 248,
+            "injectes": {
+              "doublons": 500,
+              "invalides": 250
+            }
+          },
+          "interactions": {
+            "bronze": 505000,
+            "doublons_retires": 5000,
+            "rejets": {
+              "produit inconnu": 625,
+              "type d'événement inconnu": 613,
+              "client manquant": 613,
+              "date impossible": 649
+            },
+            "silver": 497500,
+            "tardifs_marques": 9838,
+            "injectes": {
+              "doublons": 5000,
+              "invalides": 2500,
+              "tardifs": 9885
+            }
+          }
+        },
+        "duree_totale_s": 70.64
+      }
+    },
+    {
+      "debut": "2026-12-16T09:43:30+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "echelle": 0.5,
+        "rapport_qualite": {
+          "commandes": {
+            "bronze": 252500,
+            "doublons_retires": 2500,
+            "rejets": {
+              "client manquant": 608,
+              "montant négatif ou manquant": 642
+            },
+            "silver": 248750,
+            "montant_incoherent": 0,
+            "injectes": {
+              "doublons": 2500,
+              "invalides": 1250
+            }
+          },
+          "paiements": {
+            "bronze": 252500,
+            "doublons_retires": 2500,
+            "rejets": {
+              "montant négatif ou manquant": 638,
+              "commande inconnue": 612
+            },
+            "silver": 248750,
+            "rattaches_a_une_commande_en_quarantaine": 1240,
+            "injectes": {
+              "doublons": 2500,
+              "invalides": 1250
+            }
+          },
+          "interactions": {
+            "bronze": 2525000,
+            "doublons_retires": 25000,
+            "rejets": {
+              "produit inconnu": 3136,
+              "type d'événement inconnu": 3115,
+              "client manquant": 3142,
+              "date impossible": 3107
+            },
+            "silver": 2487500,
+            "tardifs_marques": 50076,
+            "injectes": {
+              "doublons": 25000,
+              "invalides": 12500,
+              "tardifs": 50346
+            }
+          }
+        },
+        "duree_totale_s": 81.34
+      }
+    },
+    {
+      "debut": "2026-12-16T09:48:00+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "echelle": 1.0,
+        "rapport_qualite": {
+          "commandes": {
+            "bronze": 505000,
+            "doublons_retires": 5000,
+            "rejets": {
+              "client manquant": 1325,
+              "montant négatif ou manquant": 1175
+            },
+            "silver": 497500,
+            "montant_incoherent": 0,
+            "injectes": {
+              "doublons": 5000,
+              "invalides": 2500
+            }
+          },
+          "paiements": {
+            "bronze": 505000,
+            "doublons_retires": 5000,
+            "rejets": {
+              "montant négatif ou manquant": 1284,
+              "commande inconnue": 1216
+            },
+            "silver": 497500,
+            "rattaches_a_une_commande_en_quarantaine": 2488,
+            "injectes": {
+              "doublons": 5000,
+              "invalides": 2500
+            }
+          },
+          "interactions": {
+            "bronze": 5050000,
+            "doublons_retires": 50000,
+            "rejets": {
+              "produit inconnu": 6239,
+              "type d'événement inconnu": 6200,
+              "client manquant": 6276,
+              "date impossible": 6285
+            },
+            "silver": 4975000,
+            "tardifs_marques": 99295,
+            "injectes": {
+              "doublons": 50000,
+              "invalides": 25000,
+              "tardifs": 99811
+            }
+          }
+        },
+        "duree_totale_s": 101.43
+      }
+    },
+    {
+      "debut": "2026-12-16T09:54:18+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "echelle": 1.0,
+        "rapport_qualite": {
+          "commandes": {
+            "bronze": 505000,
+            "doublons_retires": 5000,
+            "rejets": {
+              "client manquant": 1221,
+              "montant négatif ou manquant": 1279
+            },
+            "silver": 497500,
+            "montant_incoherent": 0,
+            "injectes": {
+              "doublons": 5000,
+              "invalides": 2500
+            }
+          },
+          "paiements": {
+            "bronze": 505000,
+            "doublons_retires": 5000,
+            "rejets": {
+              "montant négatif ou manquant": 1207,
+              "commande inconnue": 1293
+            },
+            "silver": 497500,
+            "rattaches_a_une_commande_en_quarantaine": 2493,
+            "injectes": {
+              "doublons": 5000,
+              "invalides": 2500
+            }
+          },
+          "interactions": {
+            "bronze": 5050000,
+            "doublons_retires": 50000,
+            "rejets": {
+              "produit inconnu": 6176,
+              "type d'événement inconnu": 6338,
+              "client manquant": 6287,
+              "date impossible": 6199
+            },
+            "silver": 4975000,
+            "tardifs_marques": 99383,
+            "injectes": {
+              "doublons": 50000,
+              "invalides": 25000,
+              "tardifs": 99894
+            }
+          }
+        },
+        "duree_totale_s": 101.03
+      }
+    }
+  ]
+}

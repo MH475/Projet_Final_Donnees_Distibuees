@@ -1,0 +1,37 @@
+
+### 2026-12-16 13:17:12
+> python -m src.bases.transaction_crdb
+Produit P00001 (22.43 €), stock remis à 10 ; client U000001
+==============================================================================
+ A. Commande de 3 articles : la transaction réussit
+==============================================================================
+{'commande': {'statut': 'payee', 'montant': 67.29}, 'lignes': 1, 'paiements': 1, 'stock': 7}
+==============================================================================
+ B. Commande de 50 articles (stock : 7) : échec à l'étape 3, tout est annulé
+==============================================================================
+Erreur : CheckViolation: failed to satisfy CHECK constraint (quantite >= 0:::INT8)
+Après ROLLBACK : {'commande': None, 'lignes': 0, 'paiements': 0, 'stock': 7} -> la commande créée à l'étape 1 n'existe pas
+==============================================================================
+ C. Le même paiement réémis (même payment_id) : refusé, la commande n'est pas facturée deux fois
+==============================================================================
+Erreur : UniqueViolation: duplicate key value violates unique constraint "paiements_pkey"
+Paiements de la commande A : 1
+==============================================================================
+ D. Deux transactions concurrentes sur le même stock (SERIALIZABLE)
+==============================================================================
+  T2 essai 1 : validée
+  T1 essai 1 : validée
+Stock final : 2 (attendu 10 - 4 - 4 = 2)
+
+### 2026-12-16 13:17:15
+> [pf-crdb1] /cockroach/cockroach sql --insecure -f sql/insertions_invalides.sql
+SET
+ERROR: failed to satisfy CHECK constraint (montant >= 0:::DECIMAL)
+SQLSTATE: 23514
+CONSTRAINT: check_montant
+ERROR: insert on table "commandes" violates foreign key constraint "commandes_user_id_fkey"
+SQLSTATE: 23503
+DETAIL: Key (user_id)=('INCONNU') is not present in table "clients".
+CONSTRAINT: commandes_user_id_fkey
+commandes_x
+0

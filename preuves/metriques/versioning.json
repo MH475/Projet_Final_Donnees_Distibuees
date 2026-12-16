@@ -1,0 +1,73 @@
+{
+  "essais": [
+    {
+      "debut": "2026-12-16T11:34:43+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "historique_avant": [
+          {
+            "version": 0,
+            "timestamp": "2026-12-16 09:50:31.118000",
+            "operation": "WRITE",
+            "operationParameters": {
+              "mode": "Overwrite",
+              "partitionBy": "[]"
+            },
+            "lignes_ecrites": "61"
+          }
+        ],
+        "comparaison": {
+          "version_bonne": 0,
+          "version_mauvaise": 1,
+          "ca_bon": 67254424.94,
+          "ca_mauvais": 68986843.8,
+          "jours_differents": 61
+        },
+        "restore": {
+          "duree_s": 6.53,
+          "ca": 67254424.94,
+          "identique": true
+        },
+        "historique_apres": [
+          {
+            "version": 2,
+            "timestamp": "2026-12-16 11:35:17.044000",
+            "operation": "RESTORE",
+            "operationParameters": {
+              "version": "0",
+              "timestamp": null
+            },
+            "lignes_ecrites": null
+          },
+          {
+            "version": 1,
+            "timestamp": "2026-12-16 11:35:07.294000",
+            "operation": "WRITE",
+            "operationParameters": {
+              "mode": "Overwrite",
+              "partitionBy": "[]"
+            },
+            "lignes_ecrites": "61"
+          },
+          {
+            "version": 0,
+            "timestamp": "2026-12-16 09:50:31.118000",
+            "operation": "WRITE",
+            "operationParameters": {
+              "mode": "Overwrite",
+              "partitionBy": "[]"
+            },
+            "lignes_ecrites": "61"
+          }
+        ],
+        "schema_enforcement": "[DELTA_FAILED_TO_MERGE_FIELDS] Failed to merge fields 'date' and 'date'"
+      }
+    }
+  ]
+}

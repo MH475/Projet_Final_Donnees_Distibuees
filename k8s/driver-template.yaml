@@ -1,0 +1,13 @@
+# Gabarit du pod driver : monte le ConfigMap qui contient le code du job (kpi_k8s.py) dans /opt/job.
+apiVersion: v1
+kind: Pod
+spec:
+  volumes:
+    - name: job
+      configMap:
+        name: job-kpi
+  containers:
+    - name: spark-kubernetes-driver
+      volumeMounts:
+        - name: job
+          mountPath: /opt/job

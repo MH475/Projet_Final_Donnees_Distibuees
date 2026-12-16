@@ -1,0 +1,133 @@
+# Projet final « Real-Time E-Commerce Data Platform » -- Malo Hery
+#
+# Chaque groupe de services a son profil : on ne lance que ce dont l'étape a besoin.
+#   docker compose --profile spark up -d                  Spark + JupyterLab (lakehouse, batch)
+#   docker compose --profile spark --profile kafka up -d  + Kafka (streaming)
+#   docker compose --profile cassandra up -d              Cassandra (1 nœud)
+#   docker compose --profile cockroach up -d              CockroachDB (cluster de 3 nœuds)
+#   docker compose --profile "*" down                     tout arrêter
+#
+# Le dossier du projet est monté dans chaque conteneur : /home/jovyan/work (Spark), /projet (bases).
+name: projet-final
+
+x-crdb: &crdb
+  image: cockroachdb/cockroach:latest-v26.2
+  profiles: ["cockroach"]
+  networks: [projet]
+  volumes:
+    - ./:/projet
+
+services:
+  # ------------------------------------------------------------------ Spark (driver local[*]) + JupyterLab
+  spark:
+    image: quay.io/jupyter/pyspark-notebook:spark-3.5.3
+    container_name: pf-spark
+    profiles: ["spark"]
+    networks: [projet]
+    ports:
+      - "8888:8888"     # JupyterLab
+      - "4040:4040"     # Spark UI
+      - "4041:4041"     # Spark UI d'une 2e application (ex. streaming + batch)
+    volumes:
+      - ./:/home/jovyan/work
+      - data:/home/jovyan/work/data      # données générées + lakehouse : volume Docker (rapide), hors Git
+    working_dir: /home/jovyan/work
+    environment:
+      PYTHONIOENCODING: utf-8
+      # PySpark visible depuis « python » en ligne de commande (pas seulement depuis le notebook)
+      PYTHONPATH: /usr/local/spark/python:/usr/local/spark/python/lib/py4j-0.10.9.7-src.zip:/home/jovyan/work
+    command: ["start-notebook.py", "--IdentityProvider.token="]
+
+  # ------------------------------------------------------------------ Kafka (1 broker, KRaft)
+  kafka:
+    image: apache/kafka:3.8.0
+    container_name: pf-kafka
+    profiles: ["kafka"]
+    networks: [projet]
+    hostname: kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"     # les topics sont créés explicitement (scripts/creer_topics.sh)
+      KAFKA_LOG_RETENTION_HOURS: 168
+
+  # ------------------------------------------------------------------ Cassandra (1 nœud : limite assumée)
+  cassandra:
+    image: cassandra:5.0
+    container_name: pf-cassandra
+    profiles: ["cassandra"]
+    networks: [projet]
+    hostname: cassandra
+    volumes:
+      - ./:/projet
+    environment:
+      CASSANDRA_CLUSTER_NAME: projet-final
+      CASSANDRA_DC: dc1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES' > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+
+  # ------------------------------------------------------------------ CockroachDB (3 nœuds : tolérance aux pannes)
+  crdb1:
+    <<: *crdb
+    container_name: pf-crdb1
+    hostname: crdb1
+    command: >-
+      start --insecure --join=crdb1:26257,crdb2:26257,crdb3:26257
+      --listen-addr=:26257 --advertise-addr=crdb1:26257 --http-addr=:8080
+      --cache=256MiB --max-sql-memory=256MiB
+    ports:
+      - "26257:26257"
+      - "8080:8080"     # DB Console
+  crdb2:
+    <<: *crdb
+    container_name: pf-crdb2
+    hostname: crdb2
+    command: >-
+      start --insecure --join=crdb1:26257,crdb2:26257,crdb3:26257
+      --listen-addr=:26257 --advertise-addr=crdb2:26257 --http-addr=:8080
+      --cache=256MiB --max-sql-memory=256MiB
+  crdb3:
+    <<: *crdb
+    container_name: pf-crdb3
+    hostname: crdb3
+    command: >-
+      start --insecure --join=crdb1:26257,crdb2:26257,crdb3:26257
+      --listen-addr=:26257 --advertise-addr=crdb3:26257 --http-addr=:8080
+      --cache=256MiB --max-sql-memory=256MiB
+  crdb-init:
+    image: cockroachdb/cockroach:latest-v26.2
+    container_name: pf-crdb-init
+    profiles: ["cockroach"]
+    networks: [projet]
+    depends_on: [crdb1, crdb2, crdb3]
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        until /cockroach/cockroach init --insecure --host=crdb1:26257 2>&1 | grep -qiE "initialized|already"; do
+          echo "en attente des nœuds..."; sleep 2
+        done
+        echo "Cluster initialisé."
+    restart: "no"
+
+networks:
+  projet:
+    name: projet-net
+
+volumes:
+  data:

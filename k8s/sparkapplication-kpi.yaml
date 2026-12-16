@@ -1,0 +1,38 @@
+# Projet final -- Malo Hery
+# Variante déclarative, pour un cluster équipé du Spark Operator (kubeflow/spark-operator) : non appliquée ici,
+# l'opérateur n'étant pas installé sur le Kubernetes de Docker Desktop. L'opérateur fait le travail de
+# spark-submit (création du driver), redémarre le job selon restartPolicy et expose son état
+# (kubectl get sparkapplications). C'est la forme à privilégier en production, avec une image du projet.
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata:
+  name: kpi-k8s
+  namespace: ecommerce
+spec:
+  type: Python
+  mode: cluster
+  image: spark:3.5.3-scala2.12-java17-python3-ubuntu
+  imagePullPolicy: IfNotPresent
+  mainApplicationFile: local:///opt/job/kpi_k8s.py
+  arguments: ["20000000"]
+  sparkVersion: "3.5.3"
+  restartPolicy:
+    type: OnFailure
+    onFailureRetries: 2
+    onFailureRetryInterval: 30
+  volumes:
+    - name: job
+      configMap:
+        name: job-kpi
+  driver:
+    cores: 1
+    memory: 1g
+    serviceAccount: spark
+    volumeMounts:
+      - name: job
+        mountPath: /opt/job
+  executor:
+    instances: 2
+    cores: 1
+    coreRequest: 500m
+    memory: 1g

@@ -1,0 +1,72 @@
+
+### 2026-12-16 13:08:32
+> python -m src.bases.charger_cockroach --mois 2026-11
+==============================================================================
+ CockroachDB : schéma
+==============================================================================
+The jars for the packages stored in: /home/jovyan/.ivy2/jars
+org.postgresql#postgresql added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-7eb9fe65-7b3a-4109-86ed-9dd1c6de8037;1.0
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.checkerframework#checker-qual;3.42.0 from central in [default]
+	org.postgresql#postgresql;42.7.4 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   5   |   0   |   0   |   0   ||   5   |   0   |
+	---------------------------------------------------------------------
+Schéma créé (ou déjà présent), tables vidées.
+==============================================================================
+ CockroachDB : chargement depuis Silver (mois : 2026-11)
+==============================================================================
+  clients            100 000 lignes en   12.1 s (8 272 lignes/s)
+  produits            10 000 lignes en    2.6 s (3 913 lignes/s)
+  stocks              10 000 lignes en    1.2 s (8 158 lignes/s)
+  commandes          244 420 lignes en   31.7 s (7 711 lignes/s)
+  lignes_commande    427 447 lignes en   20.9 s (20 463 lignes/s)
+  paiements          243 202 lignes en   24.5 s (9 931 lignes/s)
+
+### 2026-12-16 13:10:33
+> [pf-crdb1] /cockroach/cockroach sql --insecure -f sql/requetes_verification.sql
+SET
+t	count
+clients	100000
+produits	10000
+paiements	243202
+commandes	244420
+lignes_commande	427447
+mois	commandes	chiffre_affaires
+2026-11-01 00:00:00	209213	32958802.25
+commandes_paiement_en_quarantaine
+1218
+montants_differents
+0
+commandes_dont_lignes_ne_somment_pas
+0
+target	raw_config_sql
+RANGE default	"ALTER RANGE default CONFIGURE ZONE USING
+	range_min_bytes = 134217728,
+	range_max_bytes = 536870912,
+	gc.ttlseconds = 14400,
+	num_replicas = 3,
+	constraints = '[]',
+	lease_preferences = '[]'"
+lease_holder	ranges
+1	7
+3	1
+index_name	ranges
+commandes_client_date	2
+commandes_date	2
+commandes_pkey	2
+
+### 2026-12-16 13:10:36
+> [pf-crdb1] /cockroach/cockroach node status --insecure --ranges
+id	address	sql_address	build	started_at	updated_at	locality	attrs	is_available	is_live	replicas_leaders	replicas_leaseholders	ranges	ranges_unavailable	ranges_underreplicated
+1	crdb1:26257	crdb1:26257	v26.2.12	2026-12-16 11:42:10.950189 +0000 UTC	2026-12-16 12:10:36.413629 +0000 UTC		[]	true	true	28	28	75	0	0
+2	crdb3:26257	crdb3:26257	v26.2.12	2026-12-16 11:42:11.481688 +0000 UTC	2026-12-16 12:10:33.957165 +0000 UTC		[]	true	true	27	27	75	0	0
+3	crdb2:26257	crdb2:26257	v26.2.12	2026-12-16 11:42:11.506916 +0000 UTC	2026-12-16 12:10:33.970175 +0000 UTC		[]	true	true	20	20	75	0	0

@@ -1,0 +1,114 @@
+{
+  "essais": [
+    {
+      "debut": "2026-12-16T12:02:53+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "scenarios": {
+          "A": {
+            "commande": {
+              "statut": "payee",
+              "montant": 67.29
+            },
+            "lignes": 1,
+            "paiements": 1,
+            "stock": 7
+          },
+          "B_erreur": "CheckViolation: failed to satisfy CHECK constraint (quantite >= 0:::INT8)",
+          "B": {
+            "commande": null,
+            "lignes": 0,
+            "paiements": 0,
+            "stock": 7
+          },
+          "C_erreur": "UniqueViolation: duplicate key value violates unique constraint \"paiements_pkey\"",
+          "C": {
+            "commande": {
+              "statut": "payee",
+              "montant": 67.29
+            },
+            "lignes": 1,
+            "paiements": 1,
+            "stock": 7
+          },
+          "D": {
+            "journal": [
+              [
+                "T2",
+                1,
+                "validée"
+              ],
+              [
+                "T1",
+                1,
+                "validée"
+              ]
+            ],
+            "stock_final": 2
+          }
+        }
+      }
+    },
+    {
+      "debut": "2026-12-16T12:17:12+00:00",
+      "machine": {
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.11.10",
+        "coeurs": 12,
+        "memoire_go": 7.6
+      },
+      "format": "delta",
+      "mesures": {
+        "scenarios": {
+          "A": {
+            "commande": {
+              "statut": "payee",
+              "montant": 67.29
+            },
+            "lignes": 1,
+            "paiements": 1,
+            "stock": 7
+          },
+          "B_erreur": "CheckViolation: failed to satisfy CHECK constraint (quantite >= 0:::INT8)",
+          "B": {
+            "commande": null,
+            "lignes": 0,
+            "paiements": 0,
+            "stock": 7
+          },
+          "C_erreur": "UniqueViolation: duplicate key value violates unique constraint \"paiements_pkey\"",
+          "C": {
+            "commande": {
+              "statut": "payee",
+              "montant": 67.29
+            },
+            "lignes": 1,
+            "paiements": 1,
+            "stock": 7
+          },
+          "D": {
+            "journal": [
+              [
+                "T2",
+                1,
+                "validée"
+              ],
+              [
+                "T1",
+                1,
+                "validée"
+              ]
+            ],
+            "stock_final": 2
+          }
+        }
+      }
+    }
+  ]
+}
