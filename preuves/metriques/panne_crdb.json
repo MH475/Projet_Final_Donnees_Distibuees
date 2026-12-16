@@ -1,0 +1,1563 @@
+{
+ "transactions_validees_cote_client": 14195,
+ "commandes_presentes": 14196,
+ "commandes_distinctes": 14196,
+ "paiements_presents": 14196,
+ "perdues": 0,
+ "ambigues": 1,
+ "secondes": [
+  {
+   "t": 0,
+   "ok": 74,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 10.4,
+   "lat_max_ms": 22.2
+  },
+  {
+   "t": 1,
+   "ok": 114,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.2,
+   "lat_max_ms": 17.5
+  },
+  {
+   "t": 2,
+   "ok": 107,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.9,
+   "lat_max_ms": 20.3
+  },
+  {
+   "t": 3,
+   "ok": 118,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.0,
+   "lat_max_ms": 15.0
+  },
+  {
+   "t": 4,
+   "ok": 91,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 10.6,
+   "lat_max_ms": 60.6
+  },
+  {
+   "t": 5,
+   "ok": 109,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.9,
+   "lat_max_ms": 13.1
+  },
+  {
+   "t": 6,
+   "ok": 104,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.4,
+   "lat_max_ms": 13.2
+  },
+  {
+   "t": 7,
+   "ok": 112,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.7,
+   "lat_max_ms": 15.8
+  },
+  {
+   "t": 8,
+   "ok": 115,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.4,
+   "lat_max_ms": 13.6
+  },
+  {
+   "t": 9,
+   "ok": 127,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.6,
+   "lat_max_ms": 12.9
+  },
+  {
+   "t": 10,
+   "ok": 124,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.8,
+   "lat_max_ms": 12.8
+  },
+  {
+   "t": 11,
+   "ok": 121,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.9,
+   "lat_max_ms": 17.4
+  },
+  {
+   "t": 12,
+   "ok": 116,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.3,
+   "lat_max_ms": 15.2
+  },
+  {
+   "t": 13,
+   "ok": 128,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.6,
+   "lat_max_ms": 18.2
+  },
+  {
+   "t": 14,
+   "ok": 124,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.6,
+   "lat_max_ms": 12.7
+  },
+  {
+   "t": 15,
+   "ok": 133,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.2,
+   "lat_max_ms": 11.8
+  },
+  {
+   "t": 16,
+   "ok": 124,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.6,
+   "lat_max_ms": 13.6
+  },
+  {
+   "t": 17,
+   "ok": 123,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.9,
+   "lat_max_ms": 11.2
+  },
+  {
+   "t": 18,
+   "ok": 121,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.7,
+   "lat_max_ms": 13.7
+  },
+  {
+   "t": 19,
+   "ok": 125,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.3,
+   "lat_max_ms": 26.7
+  },
+  {
+   "t": 20,
+   "ok": 122,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.8,
+   "lat_max_ms": 14.0
+  },
+  {
+   "t": 21,
+   "ok": 118,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.0,
+   "lat_max_ms": 20.3
+  },
+  {
+   "t": 22,
+   "ok": 117,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.4,
+   "lat_max_ms": 16.6
+  },
+  {
+   "t": 23,
+   "ok": 122,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.9,
+   "lat_max_ms": 12.7
+  },
+  {
+   "t": 24,
+   "ok": 127,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.5,
+   "lat_max_ms": 13.7
+  },
+  {
+   "t": 25,
+   "ok": 132,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.3,
+   "lat_max_ms": 11.0
+  },
+  {
+   "t": 26,
+   "ok": 129,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.4,
+   "lat_max_ms": 12.7
+  },
+  {
+   "t": 27,
+   "ok": 123,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.7,
+   "lat_max_ms": 13.8
+  },
+  {
+   "t": 28,
+   "ok": 112,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.4,
+   "lat_max_ms": 23.3
+  },
+  {
+   "t": 29,
+   "ok": 129,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.4,
+   "lat_max_ms": 12.0
+  },
+  {
+   "t": 30,
+   "ok": 121,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.9,
+   "lat_max_ms": 13.6
+  },
+  {
+   "t": 31,
+   "ok": 117,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.0,
+   "lat_max_ms": 14.5
+  },
+  {
+   "t": 32,
+   "ok": 118,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.3,
+   "lat_max_ms": 15.7
+  },
+  {
+   "t": 33,
+   "ok": 129,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.4,
+   "lat_max_ms": 14.5
+  },
+  {
+   "t": 34,
+   "ok": 106,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.0,
+   "lat_max_ms": 54.4
+  },
+  {
+   "t": 35,
+   "ok": 101,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.5,
+   "lat_max_ms": 14.9
+  },
+  {
+   "t": 36,
+   "ok": 114,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.5,
+   "lat_max_ms": 20.9
+  },
+  {
+   "t": 37,
+   "ok": 111,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.7,
+   "lat_max_ms": 15.8
+  },
+  {
+   "t": 38,
+   "ok": 104,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.5,
+   "lat_max_ms": 13.9
+  },
+  {
+   "t": 39,
+   "ok": 92,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 10.8,
+   "lat_max_ms": 16.0
+  },
+  {
+   "t": 40,
+   "ok": 87,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.2,
+   "lat_max_ms": 25.1
+  },
+  {
+   "t": 41,
+   "ok": 100,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.6,
+   "lat_max_ms": 27.8
+  },
+  {
+   "t": 42,
+   "ok": 104,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.5,
+   "lat_max_ms": 14.3
+  },
+  {
+   "t": 43,
+   "ok": 123,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.7,
+   "lat_max_ms": 14.0
+  },
+  {
+   "t": 44,
+   "ok": 126,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.4,
+   "lat_max_ms": 24.2
+  },
+  {
+   "t": 45,
+   "ok": 128,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.6,
+   "lat_max_ms": 14.7
+  },
+  {
+   "t": 46,
+   "ok": 137,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 6.8,
+   "lat_max_ms": 12.7
+  },
+  {
+   "t": 47,
+   "ok": 147,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 6.6,
+   "lat_max_ms": 11.0
+  },
+  {
+   "t": 48,
+   "ok": 123,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.9,
+   "lat_max_ms": 11.4
+  },
+  {
+   "t": 49,
+   "ok": 126,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.6,
+   "lat_max_ms": 15.1
+  },
+  {
+   "t": 50,
+   "ok": 115,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.7,
+   "lat_max_ms": 15.0
+  },
+  {
+   "t": 51,
+   "ok": 117,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.1,
+   "lat_max_ms": 15.4
+  },
+  {
+   "t": 52,
+   "ok": 109,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.1,
+   "lat_max_ms": 14.8
+  },
+  {
+   "t": 53,
+   "ok": 137,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 6.9,
+   "lat_max_ms": 13.9
+  },
+  {
+   "t": 54,
+   "ok": 137,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 6.8,
+   "lat_max_ms": 11.4
+  },
+  {
+   "t": 55,
+   "ok": 131,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.2,
+   "lat_max_ms": 14.4
+  },
+  {
+   "t": 56,
+   "ok": 137,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 6.9,
+   "lat_max_ms": 11.5
+  },
+  {
+   "t": 57,
+   "ok": 146,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 6.6,
+   "lat_max_ms": 10.5
+  },
+  {
+   "t": 58,
+   "ok": 135,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 6.8,
+   "lat_max_ms": 11.7
+  },
+  {
+   "t": 59,
+   "ok": 122,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.1,
+   "lat_max_ms": 12.7
+  },
+  {
+   "t": 60,
+   "ok": 119,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.1,
+   "lat_max_ms": 13.9
+  },
+  {
+   "t": 61,
+   "ok": 108,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.8,
+   "lat_max_ms": 23.8
+  },
+  {
+   "t": 62,
+   "ok": 119,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.2,
+   "lat_max_ms": 15.5
+  },
+  {
+   "t": 63,
+   "ok": 114,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.4,
+   "lat_max_ms": 14.7
+  },
+  {
+   "t": 64,
+   "ok": 98,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.6,
+   "lat_max_ms": 57.1
+  },
+  {
+   "t": 65,
+   "ok": 115,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.2,
+   "lat_max_ms": 17.0
+  },
+  {
+   "t": 66,
+   "ok": 119,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.2,
+   "lat_max_ms": 15.1
+  },
+  {
+   "t": 67,
+   "ok": 143,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 6.7,
+   "lat_max_ms": 12.4
+  },
+  {
+   "t": 68,
+   "ok": 112,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.6,
+   "lat_max_ms": 13.7
+  },
+  {
+   "t": 69,
+   "ok": 111,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.6,
+   "lat_max_ms": 18.2
+  },
+  {
+   "t": 70,
+   "ok": 119,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.0,
+   "lat_max_ms": 13.9
+  },
+  {
+   "t": 71,
+   "ok": 105,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.1,
+   "lat_max_ms": 19.7
+  },
+  {
+   "t": 72,
+   "ok": 85,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 10.9,
+   "lat_max_ms": 48.8
+  },
+  {
+   "t": 73,
+   "ok": 130,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.4,
+   "lat_max_ms": 13.4
+  },
+  {
+   "t": 74,
+   "ok": 113,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.7,
+   "lat_max_ms": 16.6
+  },
+  {
+   "t": 75,
+   "ok": 116,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.3,
+   "lat_max_ms": 13.3
+  },
+  {
+   "t": 76,
+   "ok": 104,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.2,
+   "lat_max_ms": 18.0
+  },
+  {
+   "t": 77,
+   "ok": 111,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.7,
+   "lat_max_ms": 12.8
+  },
+  {
+   "t": 78,
+   "ok": 106,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.4,
+   "lat_max_ms": 14.4
+  },
+  {
+   "t": 79,
+   "ok": 122,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 7.8,
+   "lat_max_ms": 14.0
+  },
+  {
+   "t": 80,
+   "ok": 107,
+   "erreurs": 1,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [
+    "QueryCanceled: query execution canceled due to statement timeout"
+   ],
+   "lat_med_ms": 7.9,
+   "lat_max_ms": 12.7
+  },
+  {
+   "t": 117,
+   "ok": 1,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 17.1,
+   "lat_max_ms": 17.1
+  },
+  {
+   "t": 121,
+   "ok": 94,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.8,
+   "lat_max_ms": 24.6
+  },
+  {
+   "t": 122,
+   "ok": 97,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.8,
+   "lat_max_ms": 26.0
+  },
+  {
+   "t": 123,
+   "ok": 102,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.4,
+   "lat_max_ms": 15.8
+  },
+  {
+   "t": 124,
+   "ok": 111,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.1,
+   "lat_max_ms": 29.6
+  },
+  {
+   "t": 125,
+   "ok": 92,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.2,
+   "lat_max_ms": 65.6
+  },
+  {
+   "t": 126,
+   "ok": 97,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.9,
+   "lat_max_ms": 28.1
+  },
+  {
+   "t": 127,
+   "ok": 105,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 8.8,
+   "lat_max_ms": 19.3
+  },
+  {
+   "t": 128,
+   "ok": 101,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.1,
+   "lat_max_ms": 18.3
+  },
+  {
+   "t": 129,
+   "ok": 101,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 9.3,
+   "lat_max_ms": 21.2
+  },
+  {
+   "t": 130,
+   "ok": 86,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.1,
+   "lat_max_ms": 29.1
+  },
+  {
+   "t": 131,
+   "ok": 78,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.7,
+   "lat_max_ms": 25.3
+  },
+  {
+   "t": 132,
+   "ok": 92,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 10.5,
+   "lat_max_ms": 18.9
+  },
+  {
+   "t": 133,
+   "ok": 61,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 15.5,
+   "lat_max_ms": 35.9
+  },
+  {
+   "t": 134,
+   "ok": 75,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.9,
+   "lat_max_ms": 20.6
+  },
+  {
+   "t": 135,
+   "ok": 70,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 14.2,
+   "lat_max_ms": 20.6
+  },
+  {
+   "t": 136,
+   "ok": 70,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.2,
+   "lat_max_ms": 23.3
+  },
+  {
+   "t": 137,
+   "ok": 72,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.2,
+   "lat_max_ms": 25.8
+  },
+  {
+   "t": 138,
+   "ok": 75,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.9,
+   "lat_max_ms": 19.1
+  },
+  {
+   "t": 139,
+   "ok": 80,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.0,
+   "lat_max_ms": 22.4
+  },
+  {
+   "t": 140,
+   "ok": 80,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.9,
+   "lat_max_ms": 22.1
+  },
+  {
+   "t": 141,
+   "ok": 78,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.0,
+   "lat_max_ms": 21.4
+  },
+  {
+   "t": 142,
+   "ok": 75,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.9,
+   "lat_max_ms": 20.8
+  },
+  {
+   "t": 143,
+   "ok": 76,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.8,
+   "lat_max_ms": 23.1
+  },
+  {
+   "t": 144,
+   "ok": 83,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.7,
+   "lat_max_ms": 19.4
+  },
+  {
+   "t": 145,
+   "ok": 78,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.0,
+   "lat_max_ms": 21.3
+  },
+  {
+   "t": 146,
+   "ok": 79,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.9,
+   "lat_max_ms": 22.0
+  },
+  {
+   "t": 147,
+   "ok": 71,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.7,
+   "lat_max_ms": 21.5
+  },
+  {
+   "t": 148,
+   "ok": 79,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.8,
+   "lat_max_ms": 20.6
+  },
+  {
+   "t": 149,
+   "ok": 81,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.7,
+   "lat_max_ms": 20.7
+  },
+  {
+   "t": 150,
+   "ok": 82,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.9,
+   "lat_max_ms": 21.2
+  },
+  {
+   "t": 151,
+   "ok": 71,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.6,
+   "lat_max_ms": 23.8
+  },
+  {
+   "t": 152,
+   "ok": 73,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.0,
+   "lat_max_ms": 22.0
+  },
+  {
+   "t": 153,
+   "ok": 79,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.1,
+   "lat_max_ms": 22.1
+  },
+  {
+   "t": 154,
+   "ok": 81,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.7,
+   "lat_max_ms": 18.2
+  },
+  {
+   "t": 155,
+   "ok": 77,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.8,
+   "lat_max_ms": 53.8
+  },
+  {
+   "t": 156,
+   "ok": 76,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.2,
+   "lat_max_ms": 22.0
+  },
+  {
+   "t": 157,
+   "ok": 78,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.1,
+   "lat_max_ms": 27.6
+  },
+  {
+   "t": 158,
+   "ok": 72,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.5,
+   "lat_max_ms": 21.5
+  },
+  {
+   "t": 159,
+   "ok": 79,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.2,
+   "lat_max_ms": 17.5
+  },
+  {
+   "t": 160,
+   "ok": 78,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.9,
+   "lat_max_ms": 23.3
+  },
+  {
+   "t": 161,
+   "ok": 79,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.4,
+   "lat_max_ms": 18.0
+  },
+  {
+   "t": 162,
+   "ok": 74,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.7,
+   "lat_max_ms": 27.8
+  },
+  {
+   "t": 163,
+   "ok": 76,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.6,
+   "lat_max_ms": 18.0
+  },
+  {
+   "t": 164,
+   "ok": 79,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 12.3,
+   "lat_max_ms": 21.6
+  },
+  {
+   "t": 165,
+   "ok": 81,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.7,
+   "lat_max_ms": 21.3
+  },
+  {
+   "t": 166,
+   "ok": 79,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.9,
+   "lat_max_ms": 19.6
+  },
+  {
+   "t": 167,
+   "ok": 81,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.2,
+   "lat_max_ms": 23.0
+  },
+  {
+   "t": 168,
+   "ok": 75,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.9,
+   "lat_max_ms": 27.4
+  },
+  {
+   "t": 169,
+   "ok": 67,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.6,
+   "lat_max_ms": 47.1
+  },
+  {
+   "t": 170,
+   "ok": 74,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.2,
+   "lat_max_ms": 22.4
+  },
+  {
+   "t": 171,
+   "ok": 69,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 14.1,
+   "lat_max_ms": 26.2
+  },
+  {
+   "t": 172,
+   "ok": 70,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.5,
+   "lat_max_ms": 26.2
+  },
+  {
+   "t": 173,
+   "ok": 73,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 13.2,
+   "lat_max_ms": 22.9
+  },
+  {
+   "t": 174,
+   "ok": 84,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.3,
+   "lat_max_ms": 19.5
+  },
+  {
+   "t": 175,
+   "ok": 84,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 10.9,
+   "lat_max_ms": 21.0
+  },
+  {
+   "t": 176,
+   "ok": 82,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 11.1,
+   "lat_max_ms": 25.8
+  },
+  {
+   "t": 177,
+   "ok": 55,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 17.7,
+   "lat_max_ms": 29.4
+  },
+  {
+   "t": 178,
+   "ok": 50,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 20.9,
+   "lat_max_ms": 29.6
+  },
+  {
+   "t": 179,
+   "ok": 60,
+   "erreurs": 0,
+   "noeuds": [
+    "crdb1"
+   ],
+   "messages": [],
+   "lat_med_ms": 15.4,
+   "lat_max_ms": 33.3
+  }
+ ]
+}

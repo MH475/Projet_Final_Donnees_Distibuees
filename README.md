@@ -9,7 +9,7 @@
 
 La plateforme collecte, stocke, transforme et exploite les données d'un site e-commerce fictif (clics, commandes, paiements), en batch et en continu.
 Elle s'appuie sur Kafka, Cassandra, CockroachDB (3 nœuds), Spark 3.5 (batch et Structured Streaming), Delta Lake et Feast, le tout dans Docker Compose ; le job Spark est aussi lancé sur Kubernetes.
-Le lakehouse Bronze/Silver/Gold, son versioning et les benchmarks Spark ont tourné aux volumes cibles (échelle 1). Cassandra et CockroachDB sont alimentées depuis Silver, interrogées, et la transaction métier avec rollback est démontrée. Le streaming Kafka → Spark → Delta a tourné à 100 et 1 000 messages/s, avec anomalies, et a repris sans perte ni doublon après un `kill -9` du driver. Feast, Kubernetes et la panne de nœuds CockroachDB ont leur code et leur script prêts, mais n'ont pas encore été exécutés sur la machine de référence.
+Le lakehouse Bronze/Silver/Gold, son versioning et les benchmarks Spark ont tourné aux volumes cibles (échelle 1). Cassandra et CockroachDB sont alimentées depuis Silver, interrogées, et la transaction métier avec rollback est démontrée. Le streaming Kafka → Spark → Delta a tourné à 100 et 1 000 messages/s, avec anomalies, et a repris sans perte ni doublon après un `kill -9` du driver. CockroachDB a perdu 1 puis 2 nœuds sous charge sans perdre une transaction. Feast et Kubernetes ont leur code et leur script prêts, mais n'ont pas encore été exécutés sur la machine de référence.
 
 | Mission | État | Où le trouver |
 |---|---|---|
@@ -19,9 +19,11 @@ Le lakehouse Bronze/Silver/Gold, son versioning et les benchmarks Spark ont tour
 | 4. Spark batch | ✅ jointures et skew mesurés (3 essais) ; scalabilité : 1 essai par volume pour l'instant | `src/batch/gold.py`, `benchmarks/` |
 | 5. Kafka et streaming | ✅ essais à 100/s, 1 000/s, scénario mix, reprise après panne (`preuves/logs/mission5_*.log`, `mission7_reprise.log`) | `src/streaming/` |
 | 6. Feast (bonus) | 🟡 testé localement à petite échelle ; pas encore exécuté sur la machine de référence | `src/feast/` |
-| 7. Déploiement et résilience | 🟡 Compose ✅ ; reprise du streaming ✅ ; Kubernetes et panne de nœuds CockroachDB prêts, non exécutés | `docker-compose.yml`, `k8s/`, `scripts/mission7_*.ps1` |
+| 7. Déploiement et résilience | 🟡 Compose ✅ ; reprise du streaming ✅ ; panne de nœuds CockroachDB ✅ ; Kubernetes prêt, non exécuté | `docker-compose.yml`, `k8s/`, `scripts/mission7_*.ps1` |
 
 ✅ fait et prouvé · 🟡 partiel (ce qui manque est indiqué) · ❌ non fait.
+
+**Rapport technique :** [rapport/rapport.pdf](rapport/rapport.pdf) (version de travail ; Kubernetes et Feast à compléter).
 
 ## 2. Prérequis
 
@@ -212,7 +214,7 @@ Machine : 12 cœurs, 7,4 Gio pour Docker. Spark en `local[*]`, 24 partitions de 
 | Scalabilité batch | échelles 0.1 / 0.5 / 1 (505 000 / 2 525 000 / 5 050 000 interactions) | 188,5 s / 201,1 s / 232,9 s pour Bronze + Silver + Gold (1 essai) | `preuves/metriques/scalabilite_batch.json` |
 | Scalabilité streaming | 100 et 1 000 clics/s, 3 minutes chacun | débit traité 125/s et 1 061/s ; latence p50 5,4 s et 3,1 s, p95 26,3 s et 10,8 s ; 0 perte (18 000 et 180 000 messages) | `preuves/metriques/flux_mesures.json`, `preuves/logs/mission5_*.log` |
 | Résilience | `kill -9` du driver de streaming en plein flux, relance sur les mêmes checkpoints | Kafka 24 675 messages = Bronze 24 675, 0 perdu ; 0 fenêtre en double ; premier lot repris 1 min 32 s après la panne, retard rattrapé à 1 min 43 s en un lot (8 725 lignes à 650/s) | `preuves/logs/mission7_reprise.log` |
-| Résilience | panne de 1 puis 2 nœuds CockroachDB | à venir | |
+| Résilience | CockroachDB sous charge : 3 nœuds / 1 arrêté / 2 arrêtés / redémarrages | 116 et 119 transactions/s avec 3 puis 2 nœuds (latence médiane 8 ms) ; avec 1 seul nœud, plus aucune écriture validée ; reprise environ 7 s après le retour du 2e nœud ; 0 perte, 1 commit ambigu | `preuves/logs/mission7_panne_crdb.log`, `preuves/metriques/panne_crdb*.json` |
 
 Lecture rapide :
 - **Jointures.** Diffuser la table produits (10 000 lignes) supprime le shuffle du gros côté. L'AQE choisit seul la diffusion, d'après la taille réelle mesurée.
@@ -225,8 +227,12 @@ Lecture rapide :
 
 ## 10. Résilience
 
-**CockroachDB : panne de nœuds** (protocole prêt, `scripts/mission7_panne_crdb.ps1`). Une charge de transactions tourne pendant 180 s. On arrête `crdb3` à 40 s, puis `crdb2` à 80 s ; `crdb2` redémarre à 110 s, puis `crdb3` à 130 s. Chaque seconde, on note les transactions réussies, les erreurs, la latence et le nœud qui a répondu.
-Avec 1 nœud arrêté, le quorum (2 sur 3) tient : il ne doit y avoir aucune perte. Avec 2 nœuds arrêtés, plus de quorum : les écritures doivent échouer (délai de 5 s) sans jamais renvoyer un faux succès. Le bilan final compte les commits perdus ou ambigus.
+**CockroachDB : panne de nœuds** (`scripts/mission7_panne_crdb.ps1`, `preuves/logs/mission7_panne_crdb.log`).
+- **Protocole :** une charge de transactions (une commande et son paiement) tourne pendant 180 s, avec un délai maximal de 5 s par requête. On arrête `crdb3` à 40 s, puis `crdb2` à 80 s ; `crdb2` redémarre à 110 s, puis `crdb3` à 130 s. Chaque seconde, on note les transactions validées, les erreurs, la latence et le nœud qui a répondu.
+- **3 nœuds, puis 2 :** 116 et 119 transactions/s, latence médiane 8 ms, aucune erreur. Les ranges gardent la majorité (2 replicas sur 3) : la perte d'un nœud ne se voit pas.
+- **1 seul nœud :** plus de majorité, donc plus aucune écriture validée. La transaction en cours échoue par délai dépassé, puis le client reste bloqué sans réponse jusqu'au retour de `crdb2`. CockroachDB choisit la cohérence (CP) : il ne répond pas plutôt que de valider une écriture non répliquée.
+- **Retour :** une première transaction est validée environ 7 s après le redémarrage de `crdb2`, et le débit normal revient à 11 s. Après le retour de `crdb3`, le débit se stabilise autour de 76 transactions/s et la latence médiane monte à 12 ms, le temps que le nœud rattrape les écritures manquées (cause exacte non isolée).
+- **Bilan :** 14 195 transactions validées côté client, 14 196 présentes en base, toutes distinctes, chacune avec son paiement. Aucune perte et aucun doublon. La transaction de plus est un **commit ambigu** : le client a reçu une erreur, mais l'écriture avait été appliquée. Un client réel doit donc réessayer avec le même `order_id`, pour que la clé primaire empêche la double commande.
 **Streaming : panne du driver** (`scripts/mission5_streaming.ps1`, `preuves/logs/mission7_reprise.log`).
 - **Déroulé :** le producteur envoie 100 clics/s pendant 240 s, avec des doublons. Le driver est tué (`kill -9`) à 13:41:46 UTC, en pleine écriture de micro-lots ; le journal montre les lots interrompus. Le producteur continue sans consommateur, puis le pipeline est relancé 31 s plus tard sur les mêmes checkpoints.
 - **Reprise :** Spark relit le journal des offsets et rejoue le lot 5, interrompu par la panne. Le premier lot reprend 61 s après la relance (démarrage de Spark compris), puis le lot 7 absorbe le retard accumulé : 8 725 lignes à 650 lignes/s.
@@ -243,6 +249,7 @@ C'est une reprise, pas de la haute disponibilité : entre la panne et le premier
 - **Volumes traités.** Volumes cibles du sujet (échelle 1 : 5 050 000 interactions, 505 000 commandes et 505 000 paiements). Cassandra ne reçoit qu'une semaine du scénario skew (570 375 interactions, de 15 à 39 000 lignes/s selon la table), CockroachDB un mois (244 420 commandes).
 - **Producteur Python.** Un seul processus : au-delà de quelques milliers de messages par seconde, c'est lui le goulot ; il signale son propre retard.
 - **Sécurité.** Pas de TLS ni d'authentification (`--insecure`, PLAINTEXT) : environnement de démonstration local, aucun secret dans le dépôt.
+- **Le client du test de panne** se connecte toujours à `crdb1`, qui n'est jamais arrêté. La bascule vers un autre nœud (la liste `crdb1,crdb2,crdb3` de la chaîne de connexion) n'est donc pas démontrée.
 - **Avec plus de temps :** Cassandra et Kafka à 3 nœuds, Spark Operator, stockage objet (MinIO) au lieu du volume local.
 
 ## 12. Organisation du dépôt
@@ -253,7 +260,7 @@ L'organisation diffère un peu du modèle proposé : le code Python est un paque
 README.md                ce fichier
 docker-compose.yml       services par profils : spark, kafka, cassandra, cockroach
 docs/                    architecture.md (+ schéma dans img/), fiche_revue.md, adr/
-rapport/                 rapport technique (PDF)
+rapport/                 rapport technique : rapport.pdf, sa source rapport.html, graphiques.py et img/
 generateur/              générateur du kit (inchangé) et son README
 src/commun/              configuration, session Spark, journal des mesures, métriques de la Spark UI
 src/batch/               Bronze, Silver, Gold, versioning

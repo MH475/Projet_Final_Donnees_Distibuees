@@ -1,0 +1,27 @@
+﻿[
+    {
+        "t_s":  0,
+        "heure":  "14:07:19",
+        "evenement":  "début de la charge (3 nœuds)"
+    },
+    {
+        "t_s":  40,
+        "heure":  "14:08:01",
+        "evenement":  "arrêt de crdb3 (reste 2 nœuds sur 3)"
+    },
+    {
+        "t_s":  80,
+        "heure":  "14:08:44",
+        "evenement":  "arrêt de crdb2 (reste 1 nœud sur 3 : plus de majorité)"
+    },
+    {
+        "t_s":  110,
+        "heure":  "14:09:10",
+        "evenement":  "redémarrage de crdb2 (2 nœuds sur 3)"
+    },
+    {
+        "t_s":  130,
+        "heure":  "14:09:30",
+        "evenement":  "redémarrage de crdb3 (3 nœuds)"
+    }
+]

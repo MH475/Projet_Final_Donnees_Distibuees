@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Real-Time E-Commerce Data Platform – Rapport technique – Malo Hery</title>
+<style>
+@page { size: A4; margin: 17mm 17mm 18mm 17mm;
+  @bottom-center { content: counter(page); } }
+:root { --texte:#191919; --texte2:#555; --trait:#d9d9d9; --fond:#f5f6f8; --accent:#257de0; }
+* { box-sizing: border-box; }
+html { font-family: "Inter", "DejaVu Sans", sans-serif; font-size: 9.6pt; line-height: 1.42; color: var(--texte); }
+body { margin: 0; }
+h1 { font-size: 19pt; margin: 0 0 2mm; letter-spacing: -0.2pt; }
+h2 { font-size: 12.5pt; margin: 6mm 0 2mm; padding-bottom: 1mm; border-bottom: 1.2pt solid var(--accent); break-after: avoid; }
+h3 { font-size: 10.3pt; margin: 3.5mm 0 1.2mm; break-after: avoid; }
+p { margin: 0 0 2mm; text-align: justify; hyphens: auto; }
+ul { margin: 0 0 2mm; padding-left: 5mm; } li { margin: 0 0 0.8mm; }
+table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 3mm; font-size: 8.6pt; break-inside: avoid; }
+th, td { border-bottom: 0.6pt solid var(--trait); padding: 1.1mm 1.6mm; text-align: left; vertical-align: top; }
+th { background: var(--fond); font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+figure { margin: 2mm 0 3mm; break-inside: avoid; }
+figure img { width: 100%; display: block; }
+figcaption { font-size: 8.2pt; color: var(--texte2); margin-top: 1mm; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.2pt; background: var(--fond); padding: 0 0.6mm; border-radius: 1pt; }
+.entete { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 0.6pt solid var(--trait); padding-bottom: 2mm; margin-bottom: 3mm; }
+.entete .sous { color: var(--texte2); font-size: 9pt; }
+.cadre { background: var(--fond); border-left: 2pt solid var(--accent); padding: 2mm 3mm; margin: 2mm 0 3mm; break-inside: avoid; }
+.cadre p:last-child, .cadre ul:last-child { margin-bottom: 0; }
+.attente { border-left-color: #f2a600; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.saut { break-before: page; }
+.petit { font-size: 8.4pt; color: var(--texte2); }
+</style>
+</head>
+<body>
+
+<div class="entete">
+  <div>
+    <h1>Real-Time E-Commerce Data Platform</h1>
+    <div class="sous">Rapport technique · Projet final · Données distribuées · M2 Big Data &amp; IA · Sup de Vinci Nantes</div>
+  </div>
+  <div class="sous" style="text-align:right">Malo Hery<br>Version de travail du 16/12/2026</div>
+</div>
+
+<div class="cadre">
+<p><strong>En bref.</strong> La plateforme ingère, stocke, transforme et sert les données d'un site e-commerce simulé (clics, commandes, paiements) en batch et en continu, avec Kafka, Cassandra, CockroachDB (3 nœuds), Spark 3.5, Delta Lake et Docker Compose. Tous les chiffres de ce rapport ont été mesurés sur la machine décrite en section 1 et proviennent des fichiers de <code>preuves/</code> ; aucun n'est estimé.</p>
+<p>Résultats principaux :</p>
+<ul>
+<li>la couche Silver retire exactement les doublons et les lignes invalides injectés par le générateur ;</li>
+<li>la diffusion (broadcast) divise par 2,6 la durée de la jointure principale ;</li>
+<li>le streaming ne perd aucun message et n'écrit aucune fenêtre en double, y compris après un <code>kill -9</code> du driver ;</li>
+<li>CockroachDB continue d'écrire sans erreur avec un nœud sur trois arrêté, et refuse d'écrire sans majorité.</li>
+</ul>
+<p>Les sections Kubernetes et Feast seront complétées après leur exécution (prévue après le 13/01).</p>
+</div>
+
+<h2>1. Contexte, environnement et méthode de mesure</h2>
+<p>Les données viennent du générateur fourni (<code>generer_donnees_projet.py</code>, graine 42).</p>
+<ul>
+<li><strong>Échelle 1 :</strong> 100 000 clients, 10 000 produits, 5 050 000 interactions, 505 000 commandes, 875 130 lignes de commande et 505 000 paiements, soit 483 Mo de CSV.</li>
+<li><strong>Anomalies injectées par le générateur :</strong> 1 % de doublons, 0,5 % d'invalides et 2 % d'événements tardifs.</li>
+<li><strong>Scénario « skew » :</strong> 40 % des interactions portent sur le produit P00042.</li>
+</ul>
+
+<table>
+<tr><th>Élément</th><th>Configuration</th></tr>
+<tr><td>Machine</td><td>PC Windows 11, 12 cœurs logiques, 16 Gio de mémoire, dont 7,4 Gio alloués à Docker Desktop 4.48 (moteur 28.5.1, WSL2)</td></tr>
+<tr><td>Spark</td><td>3.5.3 en <code>local[*]</code> dans un conteneur, driver 4 Gio, 24 partitions de shuffle (batch) et 6 (streaming) ; Delta Lake 3.2.1</td></tr>
+<tr><td>Kafka / Cassandra / CockroachDB</td><td>3.8.0 (KRaft, 1 broker) / 5.0 (1 nœud) / v26.2 (<strong>3 nœuds</strong>, RF 3)</td></tr>
+<tr><td>Kubernetes</td><td>cluster intégré à Docker Desktop (kubeadm, 1 nœud, v1.34.1)</td></tr>
+</table>
+
+<p><strong>Méthode de mesure.</strong></p>
+<ul>
+<li><strong>Batch :</strong> les durées sont mesurées par le programme (horloge murale autour de l'action Spark). Les benchmarks sont répétés 3 fois et l'on retient la médiane.</li>
+<li><strong>Métriques Spark :</strong> tasks, lignes et octets de shuffle sont lus dans l'API REST de la Spark UI ; les plans sont exportés avec <code>explain("formatted")</code>.</li>
+<li><strong>Latence du streaming :</strong> définie entre <code>ts_envoi</code>, horodatage posé par le producteur à la publication, et <code>_ecrit_a</code>, horodatage d'écriture de la ligne en Bronze par le micro-lot.</li>
+<li><strong>Exception :</strong> la scalabilité batch n'a pour l'instant qu'un essai par volume ; elle sera relancée avec 3 essais.</li>
+</ul>
+
+<h2>2. Architecture (mission 1)</h2>
+<figure><img src="img/architecture.png" alt="Schéma d'architecture">
+<figcaption>Figure 1 – Composants et flux.
+<br><strong>Historique :</strong> les exports alimentent Bronze, Spark batch produit Silver puis Gold, et les bases opérationnelles sont chargées depuis Silver.
+<br><strong>Continu :</strong> le producteur publie dans Kafka, que Spark Structured Streaming consomme pour écrire les messages bruts en Bronze et les agrégats fenêtrés en Gold.
+<br>Source : <code>docs/architecture.dot</code> ; détail dans <code>docs/architecture.md</code>.</figcaption></figure>
+
+<table>
+<tr><th style="width:21%">Brique</th><th>Rôle et justification</th></tr>
+<tr><td><strong>Cassandra</strong> (AP)</td><td>Interactions : c'est le plus gros volume d'écriture, en ajout seul, avec des requêtes connues d'avance et toujours par clé (historique d'un client, activité d'un produit sur un jour). Écriture sans coordination, cohérence réglable par requête. Un clic relu en retard est acceptable.</td></tr>
+<tr><td><strong>CockroachDB</strong> (CP)</td><td>Commandes, paiements, stocks : données monétaires. Il faut des transactions multi-lignes SERIALIZABLE et des contraintes (FK, CHECK, UNIQUE). Chaque range est un groupe Raft répliqué 3 fois, et une écriture est validée par la majorité. C'est la base choisie pour démontrer la tolérance aux pannes, d'où ses 3 nœuds.</td></tr>
+<tr><td><strong>Kafka</strong></td><td>Journal partitionné et rejouable (rétention de 7 jours), qui découple producteurs et consommateurs. <code>clicks</code> : 6 partitions, clé <code>user_id</code>, pour l'ordre par client. <code>orders</code> et <code>payments</code> : 3 partitions, clé <code>order_id</code>, pour qu'une commande et son paiement aient la même clé.</td></tr>
+<tr><td><strong>Spark Structured Streaming</strong></td><td>Même moteur et même API que le batch : un seul code de règles. Il gère le temps événement, le watermark, la déduplication avec état et les checkpoints, et son puits Delta est idempotent. Quelques secondes de latence suffisent aux usages visés ; Flink aurait ajouté un second moteur. Un seul moteur de streaming, comme l'exige le sujet.</td></tr>
+<tr><td><strong>Delta Lake</strong></td><td>Transactions ACID sur fichiers Parquet, time travel et <code>RESTORE</code>, contrôle du schéma, intégration native à Spark 3.5.</td></tr>
+</table>
+
+<p><strong>CAP et consensus.</strong></p>
+<ul>
+<li><strong>CockroachDB (CP).</strong> En cas de partition réseau, le côté minoritaire ne peut plus écrire : on obtient des erreurs ou des délais dépassés, jamais une divergence. Mesuré en section 7.</li>
+<li><strong>Cassandra (AP par défaut).</strong> Avec la cohérence ONE, chaque côté continue d'écrire, puis les copies sont réconciliées par horodatage (<em>last write wins</em>). Avec QUORUM, on échange de la disponibilité contre de la cohérence. Il n'y a pas de consensus pour les écritures ordinaires ; Paxos ne sert qu'aux transactions légères (<code>IF NOT EXISTS</code>).</li>
+<li><strong>Kafka.</strong> En production, avec <code>acks=all</code> et <code>min.insync.replicas=2</code>, une partition sans assez de réplicas synchronisés refuse d'écrire. Le contrôleur KRaft est lui-même un quorum Raft.</li>
+</ul>
+<p><strong>Points de défaillance.</strong></p>
+<ul>
+<li>Kafka et Cassandra n'ont qu'un nœud : c'est une limite assumée, car le sujet n'exige 3 nœuds que pour la base qui démontre la tolérance aux pannes.</li>
+<li>Le driver Spark est unique. Cela se compense par une reprise sur checkpoint (section 7), pas par de la haute disponibilité.</li>
+<li>Tout tourne sur une seule machine physique, et le volume <code>data/</code> n'est pas répliqué ; Bronze reste rejouable depuis les exports ou depuis Kafka.</li>
+</ul>
+
+<h2>3. Stockage distribué (mission 2)</h2>
+<h3>Cassandra : une table par requête, et le point chaud</h3>
+<ul>
+<li><strong><code>interactions_par_client</code>,</strong> clé <code>((user_id, mois), event_ts DESC, event_id)</code> : historique d'un client, le plus récent d'abord. Le mois borne la taille d'une partition.</li>
+<li><strong><code>interactions_par_produit_jour</code>,</strong> clé <code>((product_id, jour), event_ts, event_id)</code> : activité d'un produit sur un jour.</li>
+<li><strong><code>interactions_par_produit_jour_seau</code> :</strong> même table avec un seau (<code>hash(event_id) mod 16</code>) ajouté à la clé de partition.</li>
+<li><strong><code>compteurs_produit_jour</code> :</strong> compteurs par produit et par type d'événement.</li>
+</ul>
+<p>Une semaine du scénario skew est chargée depuis Silver avec le connecteur Spark : 570 375 interactions, à un débit de 7 600 à 39 000 lignes/s selon la table.</p>
+<table>
+<tr><th>Mesure (<code>nodetool tablestats</code>, requêtes CQL)</th><th class="n">sans seau</th><th class="n">avec 16 seaux</th></tr>
+<tr><td>Lignes de la partition (P00042, 2026-11-02)</td><td class="n">32 215</td><td class="n">1 963 (seau 0)</td></tr>
+<tr><td>Plus grosse partition de la table</td><td class="n">1 358 102 o</td><td class="n">105 778 o</td></tr>
+<tr><td>Taille moyenne d'une partition</td><td class="n">286 o</td><td class="n">147 o</td></tr>
+<tr><td>Nombre de partitions (estimation)</td><td class="n">66 616</td><td class="n">250 801</td></tr>
+</table>
+<p><strong>Point chaud.</strong> Le produit vedette concentre 40 % des événements dans une seule partition, donc sur un seul nœud et ses réplicas : en production, ce nœud saturerait.</p>
+<ul>
+<li><strong>Ce que les seaux apportent :</strong> la partition chaude est divisée par 16 et sa taille maximale par 13. Les autres nœuds absorbent la charge.</li>
+<li><strong>Ce qu'ils coûtent :</strong> lire toute l'activité du produit demande 16 requêtes, une par seau.</li>
+<li><strong>Autre requête vérifiée :</strong> une lecture en cohérence QUORUM. Elle réussit, puisqu'avec un seul réplica le quorum vaut 1. Avec RF 3, elle exigerait 2 réponses sur 3.</li>
+</ul>
+
+<h3>CockroachDB : intégrité, transaction métier et topologie</h3>
+<p><strong>Schéma :</strong> <code>clients</code>, <code>produits</code>, <code>stocks</code>, <code>commandes</code>, <code>lignes_commande</code>, <code>paiements</code>, avec ces contraintes :</p>
+<ul>
+<li>clés étrangères entre les tables ;</li>
+<li>contraintes <code>CHECK</code> : montant ≥ 0, stock ≥ 0, statut dans une liste ;</li>
+<li><code>UNIQUE(paiements.order_id)</code> : un seul paiement par commande ;</li>
+<li>un index haché sur la date de commande, qui évite qu'une seule range reçoive toutes les écritures récentes.</li>
+</ul>
+<p><strong>Chargement :</strong> un mois (novembre) depuis Silver par JDBC, soit 100 000 clients, 244 420 commandes, 427 447 lignes et 243 202 paiements.</p>
+<p><strong>Contrôles SQL :</strong></p>
+<ul>
+<li>0 paiement dont le montant diffère de sa commande ;</li>
+<li>0 commande dont les lignes ne somment pas au montant ;</li>
+<li>1 218 commandes sans paiement : leur paiement est en quarantaine Silver. C'est cohérent avec les 2 500 paiements invalides injectés sur deux mois.</li>
+</ul>
+<p><strong>Topologie</strong> (<code>cockroach node status</code>) : les 3 nœuds sont vivants. Chacun porte un réplica de chacune des 75 ranges, et les leaseholders sont répartis entre eux (28, 27 et 20).</p>
+<table>
+<tr><th style="width:30%">Scénario (<code>transaction_crdb.py</code>)</th><th>Résultat observé</th></tr>
+<tr><td>A. Commande de 3 articles</td><td>Validée : la commande, sa ligne et son paiement sont créés ; le stock passe de 10 à 7.</td></tr>
+<tr><td>B. 50 articles pour un stock de 7</td><td>L'étape 3 viole <code>CHECK (quantite &gt;= 0)</code>. Après le ROLLBACK, il n'y a ni commande, ni ligne, ni paiement, et le stock vaut toujours 7 : l'insertion de l'étape 1 est annulée elle aussi (<strong>atomicité</strong>).</td></tr>
+<tr><td>C. Paiement réémis (même <code>payment_id</code>)</td><td>Refusé par la clé primaire : la commande n'est payée qu'une fois.</td></tr>
+<tr><td>D. Deux achats concurrents de 4 articles</td><td>Stock final 2, comme attendu. Aucun nouvel essai (erreur 40001) n'a été nécessaire : CockroachDB a fait attendre la seconde transaction sur le verrou de la ligne de stock au lieu de l'annuler. Le code gère les nouveaux essais, mais ce chemin n'a pas été déclenché.</td></tr>
+<tr><td>Insertions invalides</td><td>Montant négatif refusé (<code>CHECK</code>), client inconnu refusé (clé étrangère) ; 0 ligne écrite.</td></tr>
+</table>
+
+<h2>4. Lakehouse Bronze / Silver / Gold (mission 3)</h2>
+<ul>
+<li><strong>Bronze</strong> copie les CSV tels quels, toutes colonnes en texte. Elle ajoute <code>_source_fichier</code>, <code>_ingestion_ts</code> et <code>_lot</code>, et partitionne les interactions par jour. À chaque échelle, les volumes lus sont égaux à ceux annoncés par le générateur.</li>
+<li><strong>Silver</strong> type les colonnes, déduplique sur l'identifiant métier et applique des règles de qualité. Les lignes rejetées vont en quarantaine avec un motif. Silver enrichit aussi les interactions (catégorie, segment, ville) et marque les événements tardifs (reçus plus de 120 s après leur date). Partitions : <code>date_evenement</code> pour les interactions, <code>mois</code> pour les commandes.</li>
+<li><strong>Gold</strong> est un modèle en étoile : <code>fait_ventes</code> (commandes payées avec un paiement valide, partitionné par mois), les dimensions client, produit et date, et les tables d'indicateurs.</li>
+</ul>
+<table>
+<tr><th>Silver, échelle 1</th><th class="n">Bronze</th><th class="n">doublons retirés</th><th class="n">rejetés</th><th class="n">Silver</th><th class="n">injectés (doublons / invalides)</th></tr>
+<tr><td>commandes</td><td class="n">505 000</td><td class="n">5 000</td><td class="n">2 500</td><td class="n">497 500</td><td class="n">5 000 / 2 500</td></tr>
+<tr><td>paiements</td><td class="n">505 000</td><td class="n">5 000</td><td class="n">2 500</td><td class="n">497 500</td><td class="n">5 000 / 2 500</td></tr>
+<tr><td>interactions</td><td class="n">5 050 000</td><td class="n">50 000</td><td class="n">25 000</td><td class="n">4 975 000</td><td class="n">50 000 / 25 000</td></tr>
+</table>
+<p>Les rejets correspondent exactement aux injections, et chaque motif est compté. Pour les interactions : produit inconnu 6 176, type inconnu 6 338, client manquant 6 287, date impossible 6 199.</p>
+<p>99 383 événements tardifs sont marqués, pour 99 894 injectés. L'écart de 511 vient des tardifs qui étaient aussi des doublons ou des invalides, déjà retirés.</p>
+<p><strong>Versioning</strong> (<code>versioning.py</code>) :</p>
+<ul>
+<li>un mauvais lot (CA recalculé depuis Bronze sans déduplication) écrit la version 1 de <code>gold/kpi_ventes_jour</code> : 68 986 843,80 € au lieu de 67 254 424,94 € ;</li>
+<li><code>versionAsOf</code> relit la version 0 et compare les deux versions jour par jour : les 61 jours diffèrent ;</li>
+<li><code>RESTORE TABLE … TO VERSION AS OF 0</code> rétablit le bon CA en 6,5 s et crée la version 2, l'historique restant consultable ;</li>
+<li>une écriture au mauvais schéma est refusée (<code>DELTA_FAILED_TO_MERGE_FIELDS</code>).</li>
+</ul>
+
+<h2>5. Spark batch : indicateurs, plans et optimisations (mission 4)</h2>
+<p><strong>Indicateurs produits :</strong> CA, commandes, clients et panier moyen par jour ; popularité des produits (vues, ajouts au panier, commandes, score et rang) ; CA par catégorie et par mois.</p>
+<p><strong>Paiement réémis compté une seule fois :</strong> Silver déduplique sur <code>payment_id</code>, puis Gold ne garde que les paiements valides rattachés à une commande valide.</p>
+<ul>
+<li>CA Gold à l'échelle 1 : 67 254 424,94 €.</li>
+<li>Calcul naïf sur Bronze : 1 186 067,99 € de plus, car il compte 434 496 paiements valides au lieu de 430 223 distincts.</li>
+</ul>
+<p><strong>Lecture des plans</strong> (<code>preuves/plans/</code>) :</p>
+<ul>
+<li><strong><code>kpi_ventes_jour</code> :</strong> le <code>count(distinct user_id)</code> produit un opérateur <code>Expand</code> suivi de deux <code>HashAggregate</code> séparés par un <code>Exchange</code>, soit 5 shuffles au total.</li>
+<li><strong><code>fait_ventes</code> :</strong> deux <code>BroadcastHashJoin</code>, car les dimensions sont petites ; seulement 40 Ko de shuffle.</li>
+<li><strong><code>fait_interactions_jour</code> :</strong> l'agrégation de 5 millions d'interactions déplace 39 Mo.</li>
+</ul>
+<p>Les transformations (<code>filter</code>, <code>join</code>, <code>groupBy</code>) sont paresseuses ; seule l'écriture Delta (une action) déclenche les jobs relevés dans la Spark UI.</p>
+
+<figure><img src="img/jointures.png" alt="Benchmark des jointures">
+<figcaption>Figure 2 – 4 975 000 interactions Silver jointes aux 10 000 produits, puis agrégées par catégorie et type d'événement (médiane de 3 essais ; résultats identiques dans les trois variantes).</figcaption></figure>
+<p><strong>Jointure.</strong></p>
+<ul>
+<li><strong>Référence :</strong> une jointure SortMergeJoin, forcée en désactivant l'AQE et la diffusion. Elle re-partitionne les deux côtés par <code>product_id</code> (3 <code>Exchange</code>, 34,8 Mo).</li>
+<li><strong>Broadcast :</strong> envoyer la table produits (10 000 lignes) à chaque executor supprime le shuffle du gros côté. Il ne reste qu'un <code>Exchange</code>, pour l'agrégation, et 0,08 Mo, d'où un gain de ×2,6.</li>
+<li><strong>AQE par défaut :</strong> elle obtient le même résultat sans indication manuelle. Elle mesure la taille réelle du petit côté pendant l'exécution, puis choisit la diffusion.</li>
+</ul>
+
+<figure><img src="img/skew.png" alt="Benchmark du skew">
+<figcaption>Figure 3 – Jointure des interactions avec <code>kpi_popularite_produit</code> (SortMergeJoin forcée). Données équilibrées, puis 40 % du volume sur P00042. Médiane de 3 essais. Résultats identiques entre les variantes skew.</figcaption></figure>
+<p><strong>Skew.</strong></p>
+<ul>
+<li><strong>Sans correction :</strong> la task qui reçoit P00042 traite 2,1 millions de lignes, contre 123 000 pour la task médiane. Sa durée passe à 1,24 s pour une médiane de 0,29 s, et c'est elle qui fixe la fin du stage.</li>
+<li><strong>Salage :</strong> la clé chaude est éclatée en 16 sous-clés, le petit côté est répliqué 16 fois, et le maximum tombe à 503 000 lignes.</li>
+<li><strong>Diffusion :</strong> elle supprime le problème, car il n'y a plus de shuffle du gros côté.</li>
+</ul>
+<p>Sur ce volume, les durées totales des variantes avec shuffle restent proches (3,0 à 4,0 s) : avec 12 cœurs, un stage de 24 tasks est court et le déséquilibre ne coûte qu'une seconde. L'écart grandirait avec le volume.</p>
+<p><strong>Variante AQE.</strong> La première mesure n'a rien découpé.</p>
+<ul>
+<li><strong>Cause :</strong> l'AQE compare les octets <em>compressés</em> du shuffle. Or la partition chaude, faite d'une seule clé répétée, se compresse très bien : elle restait sous le seuil de 3 fois la médiane.</li>
+<li><strong>Correction :</strong> le benchmark règle maintenant le seuil d'après la taille mesurée et enregistre le plan final. Lors d'un test local, le plan affiche <code>SortMergeJoin(skew=true)</code> : 27 tasks au lieu de 24, et la plus chargée passe de 215 000 à 58 000 lignes.</li>
+<li><strong>À faire :</strong> relancer la mesure sur la machine de référence.</li>
+</ul>
+
+<figure><img src="img/scalabilite_batch.png" alt="Scalabilité batch">
+<figcaption>Figure 4 – Durée de Bronze, Silver et Gold à trois volumes (génération des données non comprise).</figcaption></figure>
+<p><strong>Scalabilité.</strong> Le volume est multiplié par 10, mais la durée seulement par 1,24 : le débit passe de 2 679 à 21 683 interactions par seconde.</p>
+<ul>
+<li><strong>Cause :</strong> aux petits volumes, le temps est surtout fixe (démarrage de Spark et de ses paquets, écritures Delta de nombreuses petites tables, découverte des partitions). Silver, l'étape qui croît le plus (+32 s, contre +3 s pour Bronze et +10 s pour Gold), porte l'essentiel de la partie proportionnelle au volume.</li>
+<li><strong>Limite :</strong> la machine n'est donc pas saturée à l'échelle 1. Il faudrait des volumes plus grands pour trouver le point où la durée devient proportionnelle.</li>
+</ul>
+
+<h2>6. Kafka et Spark Structured Streaming (mission 5)</h2>
+<p>Le générateur publie en JSON dans <code>clicks</code>, <code>orders</code> et <code>payments</code>, avec <code>acks=all</code>. Le job <code>pipeline.py</code> lance 4 requêtes, toutes avec un checkpoint dédié et un micro-lot toutes les 5 s :</p>
+<ul>
+<li><strong>Bronze, clics et paiements :</strong> messages bruts, avec clé, partition et offset Kafka.</li>
+<li><strong>Clics par produit :</strong> fenêtres d'1 minute (clics et achats).</li>
+<li><strong>Paiements validés :</strong> fenêtres de 5 minutes (nombre et montant).</li>
+</ul>
+<p>Les deux agrégations utilisent le temps de l'événement, un watermark de 2 minutes et <code>dropDuplicatesWithinWatermark</code> sur l'identifiant de l'événement. Elles écrivent en mode append : une fenêtre n'est écrite qu'une fois close, donc définitive.</p>
+<p><strong>Événements trop tardifs</strong> (plus de 2 minutes après le watermark) : ils sont exclus des fenêtres, mais restent en Bronze, où un recalcul batch peut les reprendre.</p>
+
+<table>
+<tr><th>Essai (3 à 4 min)</th><th class="n">Kafka → Bronze</th><th class="n">perdus</th><th class="n">débit traité</th><th class="n">latence p50 / p95 / p99</th><th>contrôles</th></tr>
+<tr><td>normal, 100 clics/s</td><td class="n">18 000 → 18 000</td><td class="n">0</td><td class="n">125/s</td><td class="n">5,4 / 26,3 / 34,3 s</td><td>fenêtre de paiements : 3 688,65 €</td></tr>
+<tr><td>charge, 1 000 clics/s</td><td class="n">180 000 → 180 000</td><td class="n">0</td><td class="n">1 061/s</td><td class="n">3,1 / 10,8 / 14,0 s</td><td>retard d'offsets max : 0</td></tr>
+<tr><td>qualité (mix, 100/s)</td><td class="n">18 506 → 18 506</td><td class="n">0</td><td class="n">110/s</td><td class="n">3,0 / 8,8 / 13,6 s</td><td>506 doublons, 359 invalides, 429 hors watermark</td></tr>
+<tr><td>reprise (kill -9)</td><td class="n">24 675 → 24 675</td><td class="n">0</td><td class="n">108/s</td><td class="n">9,0 / 72,9 / 82,9 s</td><td>voir section 7</td></tr>
+</table>
+
+<figure><img src="img/streaming_latence.png" alt="Latence du streaming">
+<figcaption>Figure 5 – Latence de bout en bout par essai : de la publication du message (<code>ts_envoi</code>) à son écriture en Bronze.</figcaption></figure>
+<p><strong>Analyse.</strong></p>
+<ul>
+<li><strong>Débit :</strong> à 1 000 messages/s, le débit traité suit le débit d'entrée, sans retard d'offsets. La machine n'est pas le goulot à ce niveau ; le producteur Python, mono-processus, le deviendrait avant Spark.</li>
+<li><strong>Latence p95 :</strong> elle est plus élevée à 100/s qu'à 1 000/s. Les premiers micro-lots sont lents (jusqu'à 21 s, le temps que les 4 requêtes démarrent) et pèsent plus dans un essai qui compte peu de messages : c'est un effet du démarrage, pas de la charge.</li>
+<li><strong>Doublons :</strong> dans l'essai « qualité », les 506 messages réémis restent en Bronze, qui stocke le brut, mais aucune fenêtre ne les compte deux fois : 0 ligne en double sur 16 fenêtres.</li>
+<li><strong>Délai d'émission :</strong> une fenêtre d'1 minute paraît environ 135 s après sa fin. C'est le prix du mode append : il faut attendre que le watermark de 2 minutes dépasse la fin de la fenêtre. Un essai de 3 minutes ferme donc peu de fenêtres, et celle de 5 minutes ne s'est fermée que dans l'essai normal.</li>
+<li><strong>Compromis :</strong> latence plus faible avec le mode update ou un watermark plus court, contre plus de retardataires perdus.</li>
+</ul>
+<p><strong>Garantie de livraison obtenue : exactly-once jusqu'aux tables Delta.</strong></p>
+<ul>
+<li>Les offsets de chaque micro-lot sont enregistrés dans le checkpoint avant le traitement.</li>
+<li>Après une panne, Spark rejoue les offsets du lot interrompu.</li>
+<li>Le puits Delta ignore un lot déjà validé, grâce à l'identifiant d'application et de lot enregistré dans son journal de transactions.</li>
+<li>Côté producteur, la livraison reste at-least-once, puisque les doublons sont possibles. C'est la déduplication sur l'identifiant de l'événement qui les neutralise dans les agrégats.</li>
+</ul>
+
+<h2>7. Déploiement, reproductibilité et résilience (mission 7)</h2>
+<p><strong>Docker Compose.</strong> <code>docker-compose.yml</code> définit les services par profils (<code>spark</code>, <code>kafka</code>, <code>cassandra</code>, <code>cockroach</code>), ce qui permet de ne démarrer que ce dont chaque étape a besoin. Les données générées sont dans un volume nommé, hors du dépôt. Chaque mission a un script (<code>scripts/mission*.ps1</code>) qui démarre les services, lance les étapes et écrit ses preuves dans <code>preuves/</code>. Le README donne les commandes équivalentes sans PowerShell.</p>
+
+<h3>Panne du driver de streaming</h3>
+<figure><img src="img/streaming_reprise.png" alt="Reprise du streaming">
+<figcaption>Figure 6 – Lignes par micro-lot de la requête Bronze <code>clicks</code> pendant l'essai de reprise. Zone grise : aucun traitement.</figcaption></figure>
+<p><strong>Déroulé.</strong></p>
+<ul>
+<li>Le producteur envoie 100 clics/s pendant 240 s, avec des doublons.</li>
+<li>À 13:41:46 UTC, le driver est tué par <code>kill -9</code>, en pleine écriture : le journal montre les micro-lots interrompus.</li>
+<li>Le pipeline est relancé 31 s plus tard sur les mêmes checkpoints.</li>
+</ul>
+<p><strong>Reprise.</strong> Spark relit le journal des offsets et rejoue le lot 5, interrompu par la panne. Le premier lot sort 61 s après la relance (démarrage de Spark compris), puis le lot 7 absorbe tout le retard accumulé : 8 725 lignes à 650 lignes/s.</p>
+<p><strong>Bilan.</strong></p>
+<ul>
+<li><strong>Pertes :</strong> aucune. Kafka contient 24 675 messages, Bronze aussi.</li>
+<li><strong>Doublons :</strong> aucun lot écrit deux fois. Les 675 lignes au-delà des 24 000 événements distincts sont les doublons envoyés par le producteur. Aucune fenêtre n'est en double.</li>
+<li><strong>Temps de récupération :</strong> 1 min 32 s entre la panne et le premier lot traité.</li>
+<li><strong>Coût :</strong> les messages publiés pendant ce temps ont attendu, d'où une latence p95 de 73 s.</li>
+</ul>
+<p>C'est une <strong>reprise de traitement, pas de la haute disponibilité</strong> : pendant la coupure, rien n'est traité.</p>
+
+<h3>Panne de nœuds CockroachDB sous charge</h3>
+<figure><img src="img/panne_crdb.png" alt="Panne CockroachDB">
+<figcaption>Figure 7 – Transactions validées par seconde (une commande et son paiement, délai maximal de 5 s par requête). Traits pointillés : arrêts et redémarrages des nœuds.</figcaption></figure>
+<p><strong>Protocole :</strong> une charge de 180 s ; arrêt de <code>crdb3</code> à 40 s, puis de <code>crdb2</code> à 80 s ; redémarrage de <code>crdb2</code> à 110 s, puis de <code>crdb3</code> à 130 s.</p>
+<ul>
+<li><strong>Un nœud arrêté :</strong> aucun effet visible, 116 puis 119 transactions/s, latence médiane 8 ms, 0 erreur. Les ranges gardent une majorité (2 réplicas sur 3), et Raft continue de valider.</li>
+<li><strong>Deux nœuds arrêtés :</strong> plus de majorité, donc plus aucune écriture validée. La transaction en cours échoue par délai dépassé, puis le client reste sans réponse. CockroachDB préfère ne pas répondre plutôt que de valider une écriture non répliquée : c'est le comportement CP attendu.</li>
+<li><strong>Retour de <code>crdb2</code> :</strong> une première transaction est validée 7 s après son redémarrage, et le débit normal revient à 11 s.</li>
+<li><strong>Retour de <code>crdb3</code> :</strong> le débit se stabilise autour de 76 transactions/s, avec une latence médiane de 12 ms, le temps que le nœud rattrape les écritures manquées. La cause exacte (rattrapage Raft, déplacement des leases) n'a pas été isolée.</li>
+</ul>
+<p><strong>Bilan :</strong> 14 195 transactions validées côté client, 14 196 présentes en base, toutes distinctes et chacune avec son paiement. Aucune perte et aucun doublon.</p>
+<p>La transaction de plus est un <strong>commit ambigu</strong> : le client a reçu une erreur, mais l'écriture avait été appliquée. Un client réel doit donc réessayer avec le même <code>order_id</code> : la clé primaire transforme un second essai en refus, au lieu d'une double commande.</p>
+<p><strong>Limite :</strong> le client est toujours connecté à <code>crdb1</code>, jamais arrêté. La bascule du client vers un autre nœud n'est pas démontrée.</p>
+
+<h3>Spark sur Kubernetes</h3>
+<div class="cadre attente">
+<p><strong>À compléter après exécution (prévue après le 13/01).</strong> Ce qui est prêt dans <code>k8s/</code> :</p>
+<ul>
+<li>un namespace <code>ecommerce</code>, avec un ServiceAccount <code>spark</code> et un RoleBinding <code>edit</code> qui permettent au driver de créer ses executors ;</li>
+<li>un pod qui lance <code>spark-submit</code> en mode cluster, avec l'image officielle Spark 3.5.3 ;</li>
+<li>le code du job, monté par une ConfigMap ;</li>
+<li>des essais prévus à 1, 2 puis 4 executors (request 500m, limit 1 cœur, 1 Gio chacun) ;</li>
+<li>un manifest <code>SparkApplication</code> pour le Spark Operator, fourni comme référence.</li>
+</ul>
+<p>Limites déjà connues : un seul nœud, donc on démontre le mécanisme mais pas la tolérance aux pannes ; sans opérateur, un driver mort n'est pas relancé.</p>
+</div>
+
+<h2>8. Feast (bonus, mission 6)</h2>
+<div class="cadre attente">
+<p><strong>À compléter après exécution sur la machine de référence.</strong> Ce qui est prêt dans <code>src/feast/</code> :</p>
+<ul>
+<li><strong>Variables calculées avec Spark depuis Silver :</strong> pour l'entité client, <code>user_clicks_24h</code>, <code>user_orders_7d</code>, <code>user_total_spend_30d</code> et <code>user_avg_order_30d</code> ; pour l'entité produit, <code>product_popularity_24h</code> et <code>product_units_sold_7d</code>.</li>
+<li><strong>Absence de fuite de données :</strong> la valeur calculée sur le jour J est horodatée J+1 à 00:00, son premier instant de disponibilité. La jointure à date ne lit donc jamais l'avenir.</li>
+<li><strong>TTL :</strong> 2 jours.</li>
+<li><strong>Démonstration :</strong> elle comprend une récupération historique autour de minuit, un contrôle à la main d'une valeur et le service en ligne. Elle a été validée sur un petit échantillon.</li>
+</ul>
+</div>
+
+<h2>9. Analyse critique et limites</h2>
+<ul>
+<li><strong>Une seule machine.</strong> Les 3 nœuds CockroachDB partagent le processeur, le disque et la mémoire. Les mesures montrent des mécanismes (quorum, reprise, choix de plan), pas des performances de cluster. Une vraie panne réseau (partition) n'a pas été simulée ; seuls des arrêts de nœuds l'ont été.</li>
+<li><strong>Composants à un nœud.</strong> Kafka (RF 1) et Cassandra (RF 1) ne tolèrent aucune panne ici. La configuration de production (3 nœuds, RF 3, <code>min.insync.replicas=2</code>, QUORUM) est décrite mais pas testée.</li>
+<li><strong>Rigueur des mesures.</strong> Jointures et skew : médiane de 3 essais. Scalabilité batch : un seul essai par volume, à relancer. Streaming : un essai par débit, avec une forte influence du démarrage sur des essais de 3 minutes ; il faudrait des essais plus longs et exclure la première minute.</li>
+<li><strong>Le skew a peu de coût à ce volume.</strong> Le déséquilibre est flagrant dans la distribution (17 fois la médiane), mais pas dans la durée totale. L'effet de la correction se lit donc dans la distribution des tasks plus que dans la durée.</li>
+<li><strong>Volumes.</strong> Les volumes cibles du sujet ont été traités (échelle 1). Cassandra n'a reçu qu'une semaine et CockroachDB qu'un mois, pour garder des chargements de quelques minutes.</li>
+<li><strong>Sécurité.</strong> Pas de TLS ni d'authentification (<code>--insecure</code>, PLAINTEXT) : c'est une démonstration locale, et aucun secret n'est versionné.</li>
+<li><strong>Avec plus de temps :</strong> Kafka et Cassandra à 3 nœuds, avec une vraie partition réseau entre conteneurs ; le Spark Operator pour relancer automatiquement le driver ; un stockage objet (MinIO) à la place du volume local.</li>
+</ul>
+
+<h2>Annexe – Reproduire les résultats</h2>
+<table>
+<tr><th>Étape</th><th>Commande (à la racine du dépôt)</th><th>Preuves produites</th></tr>
+<tr><td>Données, lakehouse, benchmarks</td><td><code>scripts\mission3_4_batch.ps1</code></td><td><code>bronze|silver|gold|versioning|bench_*|scalabilite_batch.json</code>, plans</td></tr>
+<tr><td>Cassandra, CockroachDB</td><td><code>scripts\mission2_bases.ps1</code></td><td><code>mission2_*.log</code>, <code>cassandra|cockroach|transaction.json</code></td></tr>
+<tr><td>Streaming et reprise</td><td><code>scripts\mission5_streaming.ps1</code></td><td><code>mission5_*.log</code>, <code>mission7_reprise.log</code>, <code>flux_*.jsonl</code>, <code>flux_mesures.json</code></td></tr>
+<tr><td>Panne CockroachDB</td><td><code>scripts\mission7_panne_crdb.ps1</code></td><td><code>mission7_panne_crdb.log</code>, <code>panne_crdb*.json</code></td></tr>
+<tr><td>Graphiques de ce rapport</td><td><code>python rapport/graphiques.py preuves rapport/img</code></td><td><code>rapport/img/*.png</code></td></tr>
+</table>
+<p class="petit">Chaque script s'exécute avec <code>powershell -ExecutionPolicy Bypass -File …</code> ; le README donne les commandes équivalentes pour Linux et macOS. Toutes les durées sont en heure UTC dans les journaux.</p>
+
+</body>
+</html>
